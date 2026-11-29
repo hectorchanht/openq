@@ -13,7 +13,7 @@
 // /, /404, /settings fails). Lazy-loading keeps the server bundle clean —
 // initAnalytics only ever runs in the browser (useEffect in _app).
 
-// Env vars first (set in Vercel / .env.local), hardcoded public key/host as
+// Env vars first (set at build time / .env.local), hardcoded public key/host as
 // the fallback — the PostHog public client key is not a secret.
 const POSTHOG_KEY =
   process.env.NEXT_PUBLIC_POSTHOG_KEY ||

@@ -3,7 +3,7 @@
 OpenQ's auth backend: the Dawn app-auth standard via
 [`@dawn-studio/auth`](https://www.npmjs.com/package/@dawn-studio/auth)
 on a standalone Cloudflare Worker + D1. The OpenQ web app is hosted on
-Vercel, so it calls this worker cross-origin with Bearer sessions
+Cloudflare Pages, so it calls this worker cross-origin with Bearer sessions
 (`src/libs/auth.js` in the app).
 
 ## Routes

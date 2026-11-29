@@ -1,0 +1,7 @@
+# Cloudflare Pages project for the OpenQ web app (migrated off Vercel
+# 2026-11-29). Static export in out/ + Pages Functions in functions/.
+# Deploy (direct upload): npm run deploy:pages
+# (equivalently: npm run build && npx wrangler pages deploy out --project-name openq)
+name = "openq"
+pages_build_output_dir = "out"
+compatibility_date = "2025-01-01"

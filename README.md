@@ -17,6 +17,39 @@ database, in 3 levels:
    see Auth below) and claim a page name. It opens your own private
    page, `u/<name>`. Press `Esc` to leave a queue.
 
+## Hosting & deploy — Cloudflare Pages
+
+The web app is hosted on **Cloudflare Pages** (project `openq`,
+https://openq.pages.dev), migrated off Vercel on 2026-11-29. It is a
+**static export** (`output: 'export'` in `next.config.js` → `out/`):
+the app is 100% client-side, so there is no server runtime. Unknown
+paths serve `404.html` — the app shell (`src/pages/404.js` re-exports
+Home) — which preserves client-side room routing (`/<queue>`,
+`/u/<alias>`). The one former API route lives on as a Pages Function
+at `functions/api/verify-tip.js`, so `POST /api/verify-tip` is
+unchanged for the client. The auth backend stays the separate
+`openq-auth` Worker + D1 in `worker/` (untouched by the migration).
+
+Custom domains on the Pages project: `openq.hectorchan.com`,
+`openq.dawnstudio.app`, plus aliases `openforum.hectorchan.com`,
+`openmic.hectorchan.com` and `www.openq.hectorchan.com`.
+
+Future deploys (direct upload — the Pages project is not
+GitHub-connected, because connecting it needs a one-time Cloudflare
+dashboard OAuth step for the GitHub app):
+
+```bash
+npm ci
+npm run test:verify-tip   # failing-if-broken tests for the Pages Function
+npm run deploy:pages      # = npm run build && npx wrangler pages deploy out --project-name openq
+```
+
+Wrangler needs a Cloudflare API token (or `wrangler login`) with
+Pages edit permission on the account. After deploying, purge the
+`hectorchan.com` and `dawnstudio.app` zone caches and live-verify the
+custom domains (homepage, `/auth/magic`, a room path, and
+`POST /api/verify-tip` with a bogus key → `{"ok":false}`).
+
 ## Auth — Dawn standard sign-in (for page ownership only)
 
 Queues are anonymous by design and stay that way: no sign-in to ask,
@@ -34,7 +67,7 @@ a private page name** — and it is the Dawn app-auth standard
   opened in a browser, cannot reach). The link lands on `/auth/magic`,
   which POSTs the token from JS so mail-scanner prefetch can't burn it.
 - Backend: `worker/` in this repo — a standalone Cloudflare Worker +
-  D1 (`openq-auth`), because this web app is hosted on Vercel. Sessions
+  D1 (`openq-auth`), because this web app is hosted on Cloudflare Pages. Sessions
   are Bearer tokens the app persists and sends as
   `Authorization: Bearer …` (no cross-origin cookies).
 - **No migration from the old Gun password accounts exists, honestly:**

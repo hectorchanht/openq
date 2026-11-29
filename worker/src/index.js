@@ -1,6 +1,6 @@
 // OpenQ auth worker — the Dawn app-auth standard, served cross-origin.
 //
-// OpenQ's web app is a Next.js app hosted on Vercel; it has no Dawn-store
+// OpenQ's web app is a Next.js app hosted on Cloudflare Pages; it has no Dawn-store
 // seam of its own. So auth lives here: a standalone Cloudflare Worker +
 // D1 running @dawn-studio/auth (magic link + 6-digit code in ONE email,
 // mutual burn, single-use, 15-min, code dies after 5 wrong tries,

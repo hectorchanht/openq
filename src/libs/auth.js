@@ -1,6 +1,6 @@
 // OpenQ sign-in client — talks to the openq-auth worker (Dawn standard
 // auth: @dawn-studio/auth on Cloudflare Worker + D1). The web app is
-// hosted on Vercel, so sessions are Bearer tokens persisted here and
+// hosted on Cloudflare Pages, so sessions are Bearer tokens persisted here and
 // sent as `Authorization: Bearer <token>` (the lib's native pattern) —
 // no cross-origin cookies.
 //

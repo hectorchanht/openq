@@ -30,9 +30,9 @@ yarn-error.log*
 # local env files
 .env*.local
 
-# vercel
-.vercel
-
 # Dawn internal - never commit planning or internal docs (2026-11-19)
 .planning/
 plans/
+
+# generated direct-upload staging (scripts/build-deploy-dist.mjs)
+/deploy-dist/

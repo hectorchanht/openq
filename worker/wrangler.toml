@@ -2,7 +2,7 @@ name = "openq-auth"
 main = "src/index.js"
 compatibility_date = "2025-01-01"
 
-# Auth backend for OpenQ (the web app itself is hosted on Vercel and
+# Auth backend for OpenQ (the web app itself is hosted on Cloudflare Pages and
 # calls this worker cross-origin with Bearer sessions).
 # Deploy: wrangler deploy (after `wrangler d1 create openq-accounts`
 # and applying schema.sql; set RESEND_API_KEY as a secret).
