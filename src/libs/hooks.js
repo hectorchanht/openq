@@ -11,6 +11,31 @@ export const useFocus = () => {
   return [htmlElRef, setFocus]
 }
 
+// Scroll-collapse state for the landing header: true once the page is
+// scrolled past `collapseAt`, false again near the top (< `expandAt`).
+// The hysteresis band between the two thresholds keeps the header from
+// flapping when the scroll position hovers at one boundary. Passive
+// listener, rAF-throttled — at most one state update per frame.
+export const useScrollCollapsed = (collapseAt = 120, expandAt = 40) => {
+  const [collapsed, setCollapsed] = React.useState(false);
+  React.useEffect(() => {
+    let raf = 0;
+    const measure = () => {
+      raf = 0;
+      const y = window.scrollY || 0;
+      setCollapsed((prev) => (y > collapseAt ? true : y < expandAt ? false : prev));
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(measure); };
+    measure();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, [collapseAt, expandAt]);
+  return collapsed;
+}
+
 // Tracks whether the Gun relay websocket is actually open.
 // Polls the peer wire state instead of relying on 'hi'/'bye' events,
 // which can fire before a component mounts (race = stuck offline).

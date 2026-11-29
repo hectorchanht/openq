@@ -4,7 +4,7 @@ import { useAtom } from "jotai";
 import { motion } from "framer-motion";
 import { useRouter } from 'next/router';
 import React from "react";
-import { useFocus, useRelayOfflineConfirmed } from "../../libs/hooks";
+import { useFocus, useRelayOfflineConfirmed, useScrollCollapsed } from "../../libs/hooks";
 import { alertMsgAtom, aliasAtom, threadIdAtom } from "../../libs/jotaiAtoms";
 import Logo, { LogoMark } from "../Logo";
 import SignInPanel from "../SignInPanel";
@@ -41,6 +41,9 @@ const Header = () => {
   const [thread, setThreadIdAtom] = useAtom(threadIdAtom);
 
   const { toggleColorMode, colorMode } = useColorMode();
+  // Landing header scroll-collapse: past ~120px the full header gives the
+  // screen back to the content and shrinks to the slim one-row bar.
+  const scrolled = useScrollCollapsed(120, 40);
   const [username, setUsernameState] = React.useState('');
   const [usernameRef, setInputUsernameFocus] = useFocus()
 
@@ -162,32 +165,61 @@ const Header = () => {
     </HStack>
   );
 
+  // Landing, scrolled down: the SAME slim one-row bar as in a room, minus
+  // the close button (there is nothing to exit) — logo mark, heap, relay
+  // status, theme toggle. Tapping the mark is home (a safe no-op here).
+  const landingCompactBar = (
+    <HStack spacing={1} w="100%" alignItems="center" justifyContent="space-between">
+      <Box onClick={exitThread} cursor="pointer" flexShrink={0} lineHeight={0}
+        aria-label="back to home" title="Back to home">
+        <LogoMark size={26} />
+      </Box>
+      <HStack spacing={0} alignItems="center">
+        <ThoughtHeapButton />
+        <RelayStatus />
+        <ToggleColor />
+      </HStack>
+    </HStack>
+  );
+
+  const slim = !!(onOwnPage || thread);
+  const showCompact = slim || scrolled;
+
   return (
     <Box as={"header"} mb={3} position="sticky" top={2} zIndex={20}>
       <VStack
         layerStyle="glass"
         borderRadius="2xl"
-        p={onOwnPage || thread ? 2 : 3}
-        spacing={3}
+        p={2}
+        spacing={2}
         align="stretch"
       >
-        {onOwnPage || thread ? compactBar : (
-          <>
-            {/* Row 1: brand lockup left, status controls right */}
-            <HStack justifyContent="space-between" alignItems="center" w="100%" spacing={2}>
-              <Logo size={30} wordmark onClick={exitThread} />
-              <HStack spacing={0} flexShrink={0}>
-                <ThoughtHeapButton />
-                <RelayStatus />
-                <ToggleColor />
+        {/* Swap is keyed + faded so the height change reads as a ~200ms
+            settle, not a snap (framer-motion, already a dependency). */}
+        <motion.div
+          key={showCompact ? "compact" : "full"}
+          initial={{ opacity: 0, y: -4 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.2, ease: "easeOut" }}
+        >
+          {showCompact ? (slim ? compactBar : landingCompactBar) : (
+            <VStack spacing={2} align="stretch" w="100%">
+              {/* Row 1: brand lockup left, status controls right */}
+              <HStack justifyContent="space-between" alignItems="center" w="100%" spacing={2}>
+                <Logo size={30} wordmark onClick={exitThread} />
+                <HStack spacing={0} flexShrink={0}>
+                  <ThoughtHeapButton />
+                  <RelayStatus />
+                  <ToggleColor />
+                </HStack>
               </HStack>
-            </HStack>
-            {/* Row 2: room entry */}
-            {roomEntry}
-            {/* Row 3: email sign-in + private page ownership */}
-            <SignInPanel />
-          </>
-        )}
+              {/* Row 2: room entry */}
+              {roomEntry}
+              {/* Row 3: email sign-in + private page ownership */}
+              <SignInPanel />
+            </VStack>
+          )}
+        </motion.div>
       </VStack>
     </Box>
   );

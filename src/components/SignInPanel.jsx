@@ -23,6 +23,33 @@ import { aliasAtom } from "../libs/jotaiAtoms";
 // fresh, first come first served.
 //
 // Anonymous queues need none of this and are untouched.
+
+// The full no-migration explanation — deliberate honesty copy from the
+// auth migration, kept verbatim but behind a tap-to-expand toggle so
+// the signed-out panel stays one short line tall by default.
+const WhyEmailOnly = () => {
+  const [open, setOpen] = React.useState(false);
+  return (
+    <Box mb={2}>
+      <Button
+        variant="link" size="xs" fontWeight="normal" opacity={0.55}
+        minH="36px" justifyContent="flex-start" px={0}
+        onClick={() => setOpen((v) => !v)} aria-expanded={open}
+      >
+        Why email only? {open ? "▴" : "▾"}
+      </Button>
+      {open && (
+        <Text fontSize="xs" opacity={0.65} lineHeight="1.5">
+          Accounts are now by email — sign in with your email to own your
+          page. (The old password accounts were Gun keypairs with no email
+          attached, so they can&apos;t be carried over; page names are
+          claimed fresh.) Queues stay anonymous — no sign-in needed there.
+        </Text>
+      )}
+    </Box>
+  );
+};
+
 const SignInPanel = () => {
   const [, setAliasAtom] = useAtom(aliasAtom);
   const [user, setUser] = React.useState(null);
@@ -110,14 +137,12 @@ const SignInPanel = () => {
 
   if (!user) {
     return (
-      <Box borderTopWidth="1px" borderColor="whiteAlpha.200" pt={3}>
+      <Box borderTopWidth="1px" borderColor="whiteAlpha.200" pt={2}>
         <Text fontSize="sm" fontWeight="bold" mb={1}>🔑 Your private page</Text>
-        <Text fontSize="xs" opacity={0.65} mb={2} lineHeight="1.5">
-          Accounts are now by email — sign in with your email to own your
-          page. (The old password accounts were Gun keypairs with no email
-          attached, so they can&apos;t be carried over; page names are
-          claimed fresh.) Queues stay anonymous — no sign-in needed there.
+        <Text fontSize="xs" opacity={0.65} lineHeight="1.5">
+          Sign in with email to own your page — queues stay anonymous.
         </Text>
+        <WhyEmailOnly />
         {phase === "sent" || phase === "checking" ? (
           <VStack align="stretch" spacing={2}>
             <Text fontSize="sm">
@@ -183,7 +208,7 @@ const SignInPanel = () => {
   }
 
   return (
-    <Box borderTopWidth="1px" borderColor="whiteAlpha.200" pt={3}>
+    <Box borderTopWidth="1px" borderColor="whiteAlpha.200" pt={2}>
       <HStack justifyContent="space-between" alignItems="center" mb={2}>
         <Text fontSize="sm" fontWeight="bold" minW={0} isTruncated>
           🔑 Signed in as {user.email}
@@ -227,8 +252,7 @@ const SignInPanel = () => {
       </HStack>
       {claimNote && <Text fontSize="xs" color="red.300" mt={1.5}>{claimNote}</Text>}
       <Text fontSize="xs" opacity={0.6} mt={1.5} lineHeight="1.5">
-        Your page lives at u/your-name inside the app. Anyone you share the
-        name with can find it, like a queue — your claim is what makes it yours.
+        Your page is u/your-name — your claim makes it yours.
       </Text>
     </Box>
   );
