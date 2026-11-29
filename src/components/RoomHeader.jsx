@@ -42,6 +42,7 @@ import {
   statusFilterAtom,
   threadIdAtom,
 } from "../libs/jotaiAtoms";
+import { presentUrl } from "../libs/url";
 import ShareQR from "./ShareQR";
 import { PollCreateModal } from "./PollsSection";
 
@@ -234,7 +235,8 @@ const RoomHeader = () => {
     return () => clearInterval(id);
   }, [meta, expired]);
 
-  React.useEffect(() => { setSearch(''); }, [thread, setSearch]);
+  // NOTE: search text is NOT reset on room change anymore — it lives in
+  // the URL (?q=, see Home's view-state sync) and the URL wins on load.
 
   const stats = React.useMemo(() => {
     const voterIds = new Set();
@@ -292,7 +294,7 @@ const RoomHeader = () => {
   if (!meta) return null; // uncreated room — nothing to head
 
   const openPresent = () => {
-    window.open(`${window.location.origin}/${thread}?present=1`, '_blank', 'noopener');
+    window.open(presentUrl(window.location.origin, thread), '_blank', 'noopener');
   };
 
   const exportCSV = () => {

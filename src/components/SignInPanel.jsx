@@ -1,11 +1,11 @@
 import { Box, Button, HStack, Input, Text, VStack } from "@chakra-ui/react";
-import { useAtom } from "jotai";
+import { useRouter } from "next/router";
 import React from "react";
 import {
-  claimAlias, fetchMyAliases, fetchSessionUser,
-  requestSignInLink, signOut, verifySignInCode,
+  claimAlias, clearAuthNext, fetchMyAliases, fetchSessionUser,
+  rememberAuthNext, requestSignInLink, signOut, verifySignInCode,
 } from "../libs/auth";
-import { aliasAtom } from "../libs/jotaiAtoms";
+import { aliasPath } from "../libs/url";
 
 // Sign-in + private page ownership — the Dawn standard flow replacing
 // the old Gun username+password account:
@@ -50,8 +50,11 @@ const WhyEmailOnly = () => {
   );
 };
 
-const SignInPanel = () => {
-  const [, setAliasAtom] = useAtom(aliasAtom);
+// Renders inline in the full landing header, and — the same component,
+// no fork — inside the 🔑 modal from the slim bars (prop `bare` drops
+// the header-divider styling there).
+const SignInPanel = ({ bare = false }) => {
+  const router = useRouter();
   const [user, setUser] = React.useState(null);
   const [ready, setReady] = React.useState(false);
   const [email, setEmail] = React.useState("");
@@ -80,6 +83,9 @@ const SignInPanel = () => {
   const sendLink = async () => {
     setNote("");
     setPhase("sending");
+    // Remember where the user is (room / private page) so the magic-link
+    // landing can return them there after verifying (see /auth/magic).
+    rememberAuthNext(router.asPath);
     const r = await requestSignInLink(email.trim());
     if (r.ok) {
       setPhase("sent");
@@ -93,11 +99,14 @@ const SignInPanel = () => {
     }
   };
 
-  const submitCode = async () => {
+  const submitCode = async (codeValue) => {
+    const c = String(codeValue ?? code).trim();
+    if (c.length !== 6) return;
     setNote("");
     setPhase("checking");
-    const r = await verifySignInCode(email.trim(), code.trim());
+    const r = await verifySignInCode(email.trim(), c);
     if (r.ok) {
+      clearAuthNext(); // code flow stays in place — no redirect needed
       setUser(r.user);
       setPhase("idle");
       setCode("");
@@ -116,7 +125,7 @@ const SignInPanel = () => {
     if (r.ok) {
       setPageName("");
       await loadAliases();
-      setAliasAtom(r.alias);
+      router.push(aliasPath(r.alias)); // the page lives in the URL
     } else {
       setClaimNote(r.err === "alias-taken"
         ? "That page name is already claimed by another account."
@@ -130,14 +139,15 @@ const SignInPanel = () => {
     await signOut();
     setUser(null);
     setAliases([]);
-    setAliasAtom("");
+    // Location is the URL's business now — signing out doesn't move the
+    // user; a private page simply becomes a page they're visiting.
   };
 
   if (!ready) return null;
 
   if (!user) {
     return (
-      <Box borderTopWidth="1px" borderColor="whiteAlpha.200" pt={2}>
+      <Box borderTopWidth={bare ? "0" : "1px"} borderColor="whiteAlpha.200" pt={bare ? 0 : 2}>
         <Text fontSize="sm" fontWeight="bold" mb={1}>🔑 Your private page</Text>
         <Text fontSize="xs" opacity={0.65} lineHeight="1.5">
           Sign in with email to own your page — queues stay anonymous.
@@ -152,7 +162,12 @@ const SignInPanel = () => {
             <HStack spacing={2}>
               <Input
                 value={code}
-                onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                onChange={(e) => {
+                  const v = e.target.value.replace(/\D/g, "").slice(0, 6);
+                  setCode(v);
+                  // Quick login: the 6th digit submits — no extra tap.
+                  if (v.length === 6) submitCode(v);
+                }}
                 placeholder="6-digit code"
                 inputMode="numeric"
                 autoComplete="one-time-code"
@@ -163,7 +178,7 @@ const SignInPanel = () => {
               />
               <Button
                 colorScheme="purple"
-                onClick={submitCode}
+                onClick={() => submitCode()}
                 isDisabled={code.length !== 6 || phase === "checking"}
                 flexShrink={0}
               >
@@ -208,7 +223,7 @@ const SignInPanel = () => {
   }
 
   return (
-    <Box borderTopWidth="1px" borderColor="whiteAlpha.200" pt={2}>
+    <Box borderTopWidth={bare ? "0" : "1px"} borderColor="whiteAlpha.200" pt={bare ? 0 : 2}>
       <HStack justifyContent="space-between" alignItems="center" mb={2}>
         <Text fontSize="sm" fontWeight="bold" minW={0} isTruncated>
           🔑 Signed in as {user.email}
@@ -222,7 +237,7 @@ const SignInPanel = () => {
           {aliases.map((a) => (
             <HStack key={a.alias} justifyContent="space-between">
               <Text fontSize="sm" minW={0} isTruncated>u/{a.alias}</Text>
-              <Button size="xs" colorScheme="purple" onClick={() => setAliasAtom(a.alias)} flexShrink={0}>
+              <Button size="xs" colorScheme="purple" onClick={() => router.push(aliasPath(a.alias))} flexShrink={0}>
                 Open my page
               </Button>
             </HStack>

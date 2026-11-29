@@ -8,8 +8,36 @@
 // participation does NOT go through here at all: queues, votes and
 // host-by-localStorage keep working signed-out, exactly as before.
 
+import { isSafeNextPath } from './url';
+
 export const AUTH_API =
   process.env.NEXT_PUBLIC_AUTH_API || 'https://openq-auth.gowithin.workers.dev';
+
+// Post-sign-in destination: when a sign-in email is requested we remember
+// where the user was (e.g. inside a room) in sessionStorage. The email's
+// magic link still lands on /auth/magic — after it verifies, that page
+// returns the user here. Only validated same-origin paths are honoured
+// (see isSafeNextPath in libs/url.js); anything else falls back to "/".
+const NEXT_KEY = 'openq:auth-next';
+
+export function rememberAuthNext(path) {
+  try {
+    if (isSafeNextPath(path)) window.sessionStorage.setItem(NEXT_KEY, path);
+  } catch { /* storage unavailable — sign-in just lands home */ }
+}
+
+/** Read AND clear the remembered destination (single use). */
+export function takeAuthNext() {
+  try {
+    const p = window.sessionStorage.getItem(NEXT_KEY);
+    window.sessionStorage.removeItem(NEXT_KEY);
+    return isSafeNextPath(p) ? p : null;
+  } catch { return null; }
+}
+
+export function clearAuthNext() {
+  try { window.sessionStorage.removeItem(NEXT_KEY); } catch { /* ignore */ }
+}
 
 const TOKEN_KEY = 'openq:auth-token:v1';
 

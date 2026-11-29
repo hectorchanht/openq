@@ -14,6 +14,7 @@ import {
 import { QRCodeSVG } from "qrcode.react";
 import React from "react";
 import { track } from "../libs/analytics";
+import { roomUrl } from "../libs/url";
 
 // Scan-to-join: shows a large QR code of the thread URL so an audience can
 // join instantly from their phones. Meant to be screen-shared at events.
@@ -23,7 +24,7 @@ const ShareQR = ({ thread }) => {
   const [copied, setCopied] = React.useState(false);
 
   React.useEffect(() => {
-    setUrl(`${window.location.origin}/${thread}`);
+    setUrl(roomUrl(window.location.origin, thread));
   }, [thread]);
 
   const copy = async () => {

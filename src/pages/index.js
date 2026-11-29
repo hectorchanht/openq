@@ -13,6 +13,7 @@ import RoomHeader from '../components/RoomHeader';
 import Spotlight from '../components/Spotlight';
 import ThreadMeta from '../components/ThreadMeta';
 import { authorFilterAtom, myOnlyAtom, searchAtom, sortModeAtom, statusFilterAtom, threadIdAtom } from "../libs/jotaiAtoms";
+import { buildViewQuery, parseLocation, parseViewQuery } from "../libs/url";
 
 const Hero = () => (
   <Box textAlign="center" py={{ base: 8, md: 14 }} px={0}>
@@ -96,23 +97,59 @@ const Hero = () => (
 
 export default function Home() {
   const [thread] = useAtom(threadIdAtom);
-  const [, setSearch] = useAtom(searchAtom);
-  const [, setSortMode] = useAtom(sortModeAtom);
-  const [, setStatusFilter] = useAtom(statusFilterAtom);
+  const [search, setSearch] = useAtom(searchAtom);
+  const [sortMode, setSortMode] = useAtom(sortModeAtom);
+  const [statusFilter, setStatusFilter] = useAtom(statusFilterAtom);
   const [, setMyOnly] = useAtom(myOnlyAtom);
   const [, setAuthorFilter] = useAtom(authorFilterAtom);
   const router = useRouter();
 
-  // reset list controls when leaving a room
+  // reset ephemeral list controls when leaving a room (sort/filter/
+  // search are NOT reset here — the URL owns them, see below)
   React.useEffect(() => {
     if (!thread) {
-      setSearch('');
-      setSortMode('top');
-      setStatusFilter('open');
       setMyOnly(false);
       setAuthorFilter(null);
     }
-  }, [thread, setSearch, setSortMode, setStatusFilter, setMyOnly, setAuthorFilter]);
+  }, [thread, setMyOnly, setAuthorFilter]);
+
+  // Shareable view state: ?sort=&filter=&q= in the URL are the source of
+  // truth. Reader: on navigation, the query wins over the atoms.
+  // Writer: when the user changes a control, router.replace the query
+  // (no history spam, defaults omitted, present + hash preserved).
+  // The suppress ref keeps the writer from firing in the same commit
+  // the reader syncs the atoms from a fresh URL.
+  const suppressViewWriteRef = React.useRef(false);
+  // Reader: runs ONLY on navigation (asPath change) — never on atom
+  // changes, or it would revert a user's control change against the
+  // not-yet-updated URL. When it moves the atoms, it suppresses the
+  // writer run those moves trigger.
+  React.useEffect(() => {
+    if (!router.isReady) return;
+    const v = parseLocation(router.asPath); // state is DERIVED from the URL
+    let changed = false;
+    if (v.sort !== sortMode) { setSortMode(v.sort); changed = true; }
+    if (v.filter !== statusFilter) { setStatusFilter(v.filter); changed = true; }
+    if (v.q !== search) { setSearch(v.q); changed = true; }
+    if (changed) suppressViewWriteRef.current = true;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [router.asPath, router.isReady]);
+
+  React.useEffect(() => {
+    if (!router.isReady) return;
+    if (suppressViewWriteRef.current) {
+      suppressViewWriteRef.current = false;
+      return;
+    }
+    const current = parseViewQuery(router.asPath);
+    if (current.sort === sortMode && current.filter === statusFilter && current.q === search) return;
+    const path = router.asPath.split(/[?#]/)[0] || '/';
+    const hashIdx = router.asPath.indexOf('#');
+    const hash = hashIdx >= 0 ? router.asPath.slice(hashIdx) : '';
+    const qs = buildViewQuery({ sort: sortMode, filter: statusFilter, present: current.present, q: search });
+    router.replace(path + (qs ? `?${qs}` : '') + hash, undefined, { shallow: true, scroll: false });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sortMode, statusFilter, search, router.isReady]);
 
   // entering (or leaving) a room is a view change — start at the top
   // instead of wherever the landing page left the scroll position
@@ -122,7 +159,7 @@ export default function Home() {
 
   // ?present=1 — projector view showing only the spotlighted question, live.
   const present = React.useMemo(
-    () => typeof window !== 'undefined' && /[?&]present=1\b/.test(router.asPath),
+    () => parseLocation(router.asPath).present,
     [router.asPath]
   );
 

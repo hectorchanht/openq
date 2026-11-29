@@ -2,13 +2,15 @@ import { Box, Heading, Spinner, Text, VStack } from "@chakra-ui/react";
 import { useRouter } from "next/router";
 import React from "react";
 import Layout from "../../components/layout/Layout";
-import { verifySignInToken } from "../../libs/auth";
+import { takeAuthNext, verifySignInToken } from "../../libs/auth";
 
 // Magic-link landing. The sign-in email's button points here with
 // ?token=… — this page POSTs the token to the auth worker from JS, so
 // a mail scanner merely PREFETCHING the link can't burn the single-use
 // token (the scanner never runs this page's script). On success the
-// session bearer is stored and we head home, signed in.
+// session bearer is stored and we return the user to where they asked
+// for the link (remembered in sessionStorage — e.g. inside a room),
+// falling back to home.
 export default function MagicLanding() {
   const router = useRouter();
   const [state, setState] = React.useState("working"); // working | failed
@@ -20,7 +22,7 @@ export default function MagicLanding() {
     let live = true;
     verifySignInToken(token).then((r) => {
       if (!live) return;
-      if (r.ok) router.replace("/");
+      if (r.ok) router.replace(takeAuthNext() || "/");
       else setState("failed");
     });
     return () => { live = false; };

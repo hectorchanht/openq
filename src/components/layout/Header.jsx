@@ -1,11 +1,15 @@
 import { ArrowRightIcon, CloseIcon, MoonIcon, SunIcon } from "@chakra-ui/icons";
-import { Box, HStack, IconButton, Input, Text, VStack, useColorMode } from "@chakra-ui/react";
+import {
+  Box, HStack, IconButton, Input, Modal, ModalBody, ModalCloseButton,
+  ModalContent, ModalHeader, ModalOverlay, Text, VStack, useColorMode,
+} from "@chakra-ui/react";
 import { useAtom } from "jotai";
 import { motion } from "framer-motion";
 import { useRouter } from 'next/router';
 import React from "react";
 import { useFocus, useRelayOfflineConfirmed, useScrollCollapsed } from "../../libs/hooks";
 import { alertMsgAtom, aliasAtom, threadIdAtom } from "../../libs/jotaiAtoms";
+import { isReservedSegment, nameToSegment, roomPath } from "../../libs/url";
 import Logo, { LogoMark } from "../Logo";
 import SignInPanel from "../SignInPanel";
 import ThoughtHeapButton from "../ThoughtHeap";
@@ -36,31 +40,44 @@ const RelayStatus = () => {
 
 const Header = () => {
   const router = useRouter();
-  const [alias, setAliasAtom] = useAtom(aliasAtom);
+  const [alias] = useAtom(aliasAtom);
   const [alertMsg, setAlertMsg] = useAtom(alertMsgAtom);
-  const [thread, setThreadIdAtom] = useAtom(threadIdAtom);
+  const [thread] = useAtom(threadIdAtom);
 
   const { toggleColorMode, colorMode } = useColorMode();
   // Landing header scroll-collapse: past ~120px the full header gives the
   // screen back to the content and shrinks to the slim one-row bar.
   const scrolled = useScrollCollapsed(120, 40);
   const [username, setUsernameState] = React.useState('');
+  const [roomError, setRoomError] = React.useState('');
   const [usernameRef, setInputUsernameFocus] = useFocus()
 
   React.useEffect(() => {
     setInputUsernameFocus();
   }, [setInputUsernameFocus]);
 
-  const setThread = () => setThreadIdAtom(username.replace(/ /g, ''));
+  // Location is owned by the URL (see UrlSync in _app.js): entering and
+  // leaving rooms/pages is navigation, never a bare atom write.
   const exitThread = React.useCallback(() => {
-    setThreadIdAtom('');
-    setAliasAtom('');
     setUsernameState('');
-  }, [setThreadIdAtom, setAliasAtom]);
+    setRoomError('');
+    if (router.asPath.split(/[?#]/)[0] !== '/') router.push('/');
+  }, [router]);
+
+  const enterRoom = React.useCallback(() => {
+    const segment = nameToSegment(username);
+    if (!segment) return;
+    if (isReservedSegment(segment)) {
+      setRoomError(`“${segment}” is a reserved name — pick a different queue name.`);
+      return;
+    }
+    setRoomError('');
+    router.push(roomPath(segment));
+  }, [username, router]);
 
   React.useEffect(() => {
     function handleKeyDown(e) {
-      if (e.key === 'Escape') {
+      if (e.key === 'Escape' && (thread || alias)) {
         exitThread()
       }
     }
@@ -70,18 +87,9 @@ const Header = () => {
     return function cleanup() {
       document.removeEventListener('keydown', handleKeyDown);
     }
-  }, [exitThread]);
+  }, [exitThread, thread, alias]);
 
-  React.useEffect(() => {
-    // strip any query string (e.g. ?present=1) before treating the path as a room id
-    const secret = router.asPath.split('?')[0].slice(1);
-
-    if (secret) {
-      setThreadIdAtom(secret);
-    }
-  }, [router.asPath, setThreadIdAtom]);
-
-  const setUsername = (e) => setUsernameState(e.target.value);
+  const setUsername = (e) => { setUsernameState(e.target.value); if (roomError) setRoomError(''); };
 
   const ToggleColor = () => <IconButton
     variant={"ghost"}
@@ -91,7 +99,9 @@ const Header = () => {
     onClick={toggleColorMode}
   />;
 
-  const handleEnterShortSecret = (event) => event.key === 'Enter' && setThread();
+  const handleEnterShortSecret = (event) => {
+    if (event.key === 'Enter' && !event.isComposing && event.keyCode !== 229) enterRoom();
+  };
 
   // Joined input group: room-name input with the » button attached at its
   // right end (search-bar style). The button's -1px overlap + square inner
@@ -119,7 +129,7 @@ const Header = () => {
           isDisabled={!username.length || !!alertMsg.length}
           variant="solid"
           colorScheme="green"
-          onClick={setThread}
+          onClick={enterRoom}
           icon={<ArrowRightIcon />}
           size="lg"
           minW="56px"
@@ -129,10 +139,43 @@ const Header = () => {
           flexShrink={0}
         />
       </HStack>
+      {roomError && (
+        <Text fontSize="xs" color="red.300" px={1} lineHeight="1.5" role="alert">
+          {roomError}
+        </Text>
+      )}
       <Text fontSize="xs" opacity={0.6} px={1} lineHeight="1.5">
         💡 Type a queue name and hit <b>→</b> to join the discussion. No signup, no app.
       </Text>
     </VStack>
+  );
+
+  // Quick sign-in: the slim bars have no room for the inline SignInPanel,
+  // so they carry a 🔑 button opening the SAME panel in a modal (no fork).
+  // Signed in, the modal shows account state / my pages / sign-out.
+  const [signInOpen, setSignInOpen] = React.useState(false);
+  React.useEffect(() => { setSignInOpen(false); }, [router.asPath]);
+  const signInButton = (
+    <IconButton
+      variant="ghost"
+      aria-label="Sign in / your account"
+      title="Sign in / your account"
+      icon={<Text fontSize="lg">🔑</Text>}
+      onClick={() => setSignInOpen(true)}
+      flexShrink={0}
+    />
+  );
+  const signInModal = (
+    <Modal isOpen={signInOpen} onClose={() => setSignInOpen(false)} isCentered>
+      <ModalOverlay />
+      <ModalContent>
+        <ModalHeader fontSize="md">🔑 Your account</ModalHeader>
+        <ModalCloseButton />
+        <ModalBody pb={6}>
+          <SignInPanel bare />
+        </ModalBody>
+      </ModalContent>
+    </Modal>
   );
 
   // On your private page (alias set by the sign-in panel) the header
@@ -152,6 +195,7 @@ const Header = () => {
       <HStack spacing={0} alignItems="center">
         <ThoughtHeapButton />
         <RelayStatus />
+        {signInButton}
         <ToggleColor />
         <IconButton
           variant="ghost"
@@ -177,6 +221,7 @@ const Header = () => {
       <HStack spacing={0} alignItems="center">
         <ThoughtHeapButton />
         <RelayStatus />
+        {signInButton}
         <ToggleColor />
       </HStack>
     </HStack>
@@ -221,6 +266,7 @@ const Header = () => {
           )}
         </motion.div>
       </VStack>
+      {signInModal}
     </Box>
   );
 };

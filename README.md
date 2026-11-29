@@ -17,6 +17,25 @@ database, in 3 levels:
    see Auth below) and claim a page name. It opens your own private
    page, `u/<name>`. Press `Esc` to leave a queue.
 
+## The URL is the state
+
+Everything shareable lives in the URL (`src/libs/url.js` is the one
+place that builds/parses these — `test/url.test.mjs` pins the contract):
+
+- `/<queue>` — a queue; entering/leaving is real navigation, so Back,
+  refresh and shared links all land in the right room. Names that
+  collide with real routes/files (`settings`, `auth`, `api`, `u`,
+  `og.png`, …) are reserved and refused at entry.
+- `/u/<name>` — a private page (deep-linkable, not a room named
+  `u/<name>`).
+- `?sort=newest&filter=answered` — shareable view state (defaults are
+  omitted); `?present=1` is the projector view.
+- `#q-<postKey>` — a deep link to one question: it scrolls into view
+  and is highlighted. Every question card has a 🔗 button copying it.
+- Sign-in is reachable everywhere via the 🔑 button (full header keeps
+  the inline panel). After a magic-link sign-in you return to the page
+  you requested it from; the 6-digit code auto-submits on the 6th digit.
+
 ## Hosting & deploy — Cloudflare Pages
 
 The web app is hosted on **Cloudflare Pages** (project `openq`,

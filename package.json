@@ -26,6 +26,7 @@
     "start": "next start",
     "test:worker": "npm --prefix worker test",
     "test:verify-tip": "node --test test/verify-tip.test.mjs",
+    "test:url": "node --test test/url.test.mjs",
     "deploy:pages": "npm run build && npx --yes wrangler@4 pages deploy out --project-name openq",
     "dist:deploy": "node scripts/build-deploy-dist.mjs"
   },

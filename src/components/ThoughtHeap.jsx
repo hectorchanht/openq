@@ -5,10 +5,12 @@ import {
   useDisclosure, VStack,
 } from "@chakra-ui/react";
 import { useAtom } from "jotai";
+import { useRouter } from "next/router";
 import React from "react";
 import { loadHeap, makeHeapItem, saveHeap } from "../libs/heap";
 import { timeAgo } from "../libs/helpers";
 import { heapDraftAtom, threadIdAtom } from "../libs/jotaiAtoms";
+import { isReservedSegment, roomPath } from "../libs/url";
 
 // 🧠 Thought Heap — private quick-capture scratchpad.
 // Born from Hector's philosophy-meetup story: strangers discussing, one
@@ -103,7 +105,8 @@ const HeapItem = ({ item, onPromote, onUpdate, onDelete }) => {
 
 const ThoughtHeapButton = () => {
   const { isOpen, onOpen, onClose } = useDisclosure();
-  const [thread, setThreadIdAtom] = useAtom(threadIdAtom);
+  const router = useRouter();
+  const [thread] = useAtom(threadIdAtom);
   const [, setHeapDraft] = useAtom(heapDraftAtom);
   const [items, setItems] = React.useState([]);
   const [capture, setCapture] = React.useState('');
@@ -140,7 +143,7 @@ const ThoughtHeapButton = () => {
     // page — that was the bug). Only navigate when on the home page and
     // the item belongs to a room.
     const target = item.room === 'lobby' ? '' : item.room;
-    if (!thread && target) setThreadIdAtom(target);
+    if (!thread && target && !isReservedSegment(target)) router.push(roomPath(target));
     setHeapDraft({ text: item.text });
     onClose();
   };

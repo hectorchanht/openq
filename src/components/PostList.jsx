@@ -1,4 +1,4 @@
-import { BellIcon, ChatIcon, CheckIcon, CloseIcon, DeleteIcon, StarIcon, TriangleUpIcon, ViewIcon, WarningIcon } from "@chakra-ui/icons";
+import { BellIcon, ChatIcon, CheckIcon, CloseIcon, DeleteIcon, LinkIcon, StarIcon, TriangleUpIcon, ViewIcon, WarningIcon } from "@chakra-ui/icons";
 import {
   Avatar, Badge, Box, Button, Collapse, HStack, IconButton, Input, Modal, ModalBody,
   ModalCloseButton, ModalContent, ModalHeader, ModalOverlay, Skeleton, Text, Textarea,
@@ -14,6 +14,7 @@ import {
   useAuthors, useFollowedQuestions, usePosts, usePostStatus, useReplies, useThreadMeta, useVotes,
 } from "../libs/hooks";
 import { aliasAtom, authorFilterAtom, densityAtom, myOnlyAtom, searchAtom, sortModeAtom, statusFilterAtom, threadIdAtom } from "../libs/jotaiAtoms";
+import { parseLocation, questionUrl } from "../libs/url";
 
 const MotionBox = motion(Box);
 const FLAG_THRESHOLD = 3; // N audience flags auto-hide a post from non-hosts
@@ -28,6 +29,7 @@ const QuestionCard = ({
   replies, onSendReply, onDeleteReply,
   mergedCount, onOpenMerge, onOpenManageMerged, orphanedMerge, onUnmerge,
   followed, onToggleFollow, density,
+  highlighted, onShare,
 }) => {
   const compact = density === 'compact';
   const pinned = !!(thread && meta && meta.pinnedKey === post.key);
@@ -77,6 +79,8 @@ const QuestionCard = ({
   return (
     <MotionBox
       layout
+      id={`q-${post.key}`}
+      data-highlighted={highlighted ? 'true' : undefined}
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.97 }}
@@ -84,8 +88,9 @@ const QuestionCard = ({
       layerStyle="glass"
       p={compact ? 2 : 3}
       opacity={hidden || mutedAuthor ? 0.55 : 1}
-      borderColor={spotlighted ? 'purple.400' : pinned ? 'yellow.400' : followed ? 'teal.400' : isMine ? 'cyan.400' : undefined}
-      borderWidth={spotlighted || pinned || followed || isMine ? '2px' : '1px'}
+      borderColor={highlighted ? 'orange.400' : spotlighted ? 'purple.400' : pinned ? 'yellow.400' : followed ? 'teal.400' : isMine ? 'cyan.400' : undefined}
+      borderWidth={highlighted || spotlighted || pinned || followed || isMine ? '2px' : '1px'}
+      boxShadow={highlighted ? '0 0 0 3px rgba(237,137,54,0.35)' : undefined}
     >
       <HStack align="flex-start" spacing={3}>
         {thread && (
@@ -168,6 +173,20 @@ const QuestionCard = ({
                 </Badge>
               </Tooltip>
             )}
+            {/* Deep-link share — copies /<room>#q-<key> (see libs/url) */}
+            <Tooltip label="Copy link to this question">
+              <IconButton
+                size="sm"
+                variant="ghost"
+                aria-label="copy link to this question"
+                icon={<LinkIcon boxSize={3.5} />}
+                color="gray.500"
+                onClick={onShare}
+                minW="32px"
+                minH="32px"
+                flexShrink={0}
+              />
+            </Tooltip>
             {/* Follow — sits at the row's end so it never shifts other content */}
             <Tooltip label={followed ? 'Following — tap to unfollow' : 'Follow this question — get pinged when it\u2019s answered'}>
               <IconButton
@@ -493,9 +512,9 @@ const PostList = () => {
   const [thread] = useAtom(threadIdAtom);
   const [alias] = useAtom(aliasAtom);
   const [sortMode] = useAtom(sortModeAtom);
-  const [statusFilter] = useAtom(statusFilterAtom);
+  const [statusFilter, setStatusFilter] = useAtom(statusFilterAtom);
   const [search, setSearch] = useAtom(searchAtom);
-  const [myOnly] = useAtom(myOnlyAtom);
+  const [myOnly, setMyOnly] = useAtom(myOnlyAtom);
   const [authorFilter, setAuthorFilter] = useAtom(authorFilterAtom);
 
   const posts = usePosts(thread, alias);
@@ -507,6 +526,31 @@ const PostList = () => {
   const mine = getVoterId();
   const mutedMap = (thread && meta && meta.mutedAuthors) || {};
   const toast = useToast();
+
+  // Question deep links: #q-<postKey> in the URL highlights one question
+  // and scrolls it into view. Posts stream in async via Gun, so the
+  // scroll retries until the card appears (or a few seconds pass). If
+  // the question is loaded but filtered out of the current view, widen
+  // the view once (filter → all, clear search) so the link lands.
+  const [highlightKey, setHighlightKey] = React.useState('');
+  React.useEffect(() => {
+    const read = () => setHighlightKey(
+      parseLocation(window.location.pathname + window.location.search + window.location.hash).questionKey || ''
+    );
+    read();
+    window.addEventListener('hashchange', read);
+    return () => window.removeEventListener('hashchange', read);
+  }, []);
+
+  const sharePost = async (key) => {
+    const url = questionUrl(window.location.origin, { thread, alias, key });
+    try {
+      await navigator.clipboard.writeText(url);
+      toast({ title: '🔗 Link copied', status: 'success', duration: 1500, isClosable: true });
+    } catch {
+      toast({ title: 'Copy failed — the link is in the address bar', description: url, status: 'warning', duration: 3000 });
+    }
+  };
 
   // Vote budget: per-browser votes per room. 0 = unlimited; meta parse
   // defaults a missing value to 5. Spent count is derived HONESTLY from the
@@ -745,6 +789,40 @@ const PostList = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [posts, votes, status, authors, thread, meta, isHost, sortMode, statusFilter, search, myOnly, authorFilter, mine, mutedMap]);
 
+  // Deep-link landing: widen the view once if the target is filtered
+  // out, then retry-scroll until its card mounts (Gun streams async).
+  const widenedForRef = React.useRef('');
+  React.useEffect(() => {
+    if (!highlightKey) return;
+    const loaded = posts.some((p) => p.key === highlightKey);
+    if (loaded && !visible.some((p) => p.key === highlightKey)
+        && widenedForRef.current !== highlightKey) {
+      widenedForRef.current = highlightKey;
+      setStatusFilter('all');
+      setSearch('');
+      setAuthorFilter(null);
+      setMyOnly(false);
+    }
+  }, [highlightKey, posts, visible, setStatusFilter, setSearch, setAuthorFilter, setMyOnly]);
+
+  React.useEffect(() => {
+    if (!highlightKey) return;
+    let tries = 0;
+    let done = false;
+    const id = setInterval(() => {
+      tries += 1;
+      const el = document.getElementById(`q-${highlightKey}`);
+      if (el) {
+        done = true;
+        el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        clearInterval(id);
+      } else if (tries >= 10) {
+        clearInterval(id); // ~5s — post isn't coming (deleted / wrong room)
+      }
+    }, 500);
+    return () => { if (!done) clearInterval(id); };
+  }, [highlightKey, thread, alias]);
+
   // active author filter banner (clear it from here)
   const authorFilterName = authorFilter ? pseudonym(authorFilter) : null;
 
@@ -880,6 +958,8 @@ const PostList = () => {
             followed={isFollowed(p.key)}
             onToggleFollow={() => toggleFollow(p.key)}
             density={density}
+            highlighted={!!highlightKey && p.key === highlightKey}
+            onShare={() => sharePost(p.key)}
           />
         ))}
       </AnimatePresence>
