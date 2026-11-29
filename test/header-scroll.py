@@ -19,7 +19,9 @@ Or against production:
 
 Exit code 0 = contract holds; 1 = broken (with the failing step printed).
 """
+import os
 import sys
+from urllib.parse import urlparse
 
 from playwright.sync_api import sync_playwright
 
@@ -32,8 +34,26 @@ def fail(msg):
     sys.exit(1)
 
 
+def launch_kwargs():
+    # Sandboxed environments route egress through a proxy given via env;
+    # Chromium does not pick it up on its own. Localhost stays bypassed.
+    raw = os.environ.get("HTTPS_PROXY") or os.environ.get("https_proxy")
+    if not raw:
+        return {}
+    u = urlparse(raw)
+    proxy = {"server": f"{u.scheme}://{u.hostname}:{u.port}"}
+    if u.username:
+        proxy["username"] = u.username
+    if u.password:
+        proxy["password"] = u.password
+    bypass = os.environ.get("NO_PROXY") or os.environ.get("no_proxy")
+    if bypass:
+        proxy["bypass"] = bypass
+    return {"proxy": proxy}
+
+
 with sync_playwright() as pw:
-    browser = pw.chromium.launch()
+    browser = pw.chromium.launch(**launch_kwargs())
     page = browser.new_page(viewport={"width": 390, "height": 844})
     page.goto(BASE, wait_until="load", timeout=60000)
 
