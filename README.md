@@ -44,6 +44,16 @@ npm run test:verify-tip   # failing-if-broken tests for the Pages Function
 npm run deploy:pages      # = npm run build && npx wrangler pages deploy out --project-name openq
 ```
 
+The 2026-11-29 migration deploy itself used the equivalent Direct
+Upload API route (no wrangler login on the build machine): build, run
+`npm run dist:deploy` to stage `deploy-dist/` (`out/` + a `_worker.js`
+generated from `functions/api/verify-tip.js` by
+`scripts/build-deploy-dist.mjs`), then create the deployment via the
+Pages Direct Upload API with `_worker.js` sent as its own multipart
+field (sending it as a regular asset file does NOT activate it).
+Both routes produce the same site; `functions/` stays the canonical
+source for the API route either way.
+
 Wrangler needs a Cloudflare API token (or `wrangler login`) with
 Pages edit permission on the account. After deploying, purge the
 `hectorchan.com` and `dawnstudio.app` zone caches and live-verify the
