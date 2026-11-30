@@ -9,7 +9,10 @@ export default class Document extends NextDocument {
           <meta name="theme-color" content="#000000" />
           <link rel="manifest" href="/site.webmanifest" />
           <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-        </Head>
+                {/* Dawn Analytics (PostHog) — standard: dawn-game-analytics-standard.md */}
+        <script defer src="/dawn-analytics.js" />
+        <script dangerouslySetInnerHTML={{ __html: 'window.addEventListener("load",function(){try{if(window.DA){DA.init({game:"openq",type:"app",version:"analytics-v1"});DA.track("pageview",{page:location.pathname});}}catch(e){}});' }} />
+      </Head>
         <body>
           <ColorModeScript initialColorMode={'dark'} />
           <Main />
