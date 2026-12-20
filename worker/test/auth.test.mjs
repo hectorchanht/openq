@@ -141,3 +141,44 @@ test('alias claim: owner claims, stranger is refused, public check is email-free
   const anon = await call(env, '/auth/claim', { body: { alias: 'whatever' } });
   assert.equal(anon.status, 401, 'claiming requires sign-in');
 });
+
+// Soft delete (Dawn-App-Playbook §A, conv-575): a released claim keeps its
+// row with deleted_at set. Every read must skip it and the name must be
+// claimable again — this fails if any alias_claims read forgets the filter.
+test('alias claim soft delete: released row is hidden everywhere and re-claimable', async () => {
+  const { env, sent } = makeEnv();
+  const a = await requestLink(env, sent);
+  const mine = await (await call(env, '/auth/verify-code', { body: { email: EMAIL, code: a.code } })).json();
+  assert.equal((await call(env, '/auth/claim', { body: { alias: 'stage' }, token: mine.token })).status, 200);
+
+  // Release = soft delete (the row stays; only deleted_at is set).
+  const db = env.ACCOUNTS_DB._raw;
+  db.prepare('UPDATE alias_claims SET deleted_at = ? WHERE alias = ?').run(Date.now(), 'stage');
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM alias_claims').get().n, 1, 'row is kept, not hard-deleted');
+
+  assert.equal((await (await call(env, '/auth/alias?alias=stage', { method: 'GET' })).json()).claimed, false);
+  assert.deepEqual((await (await call(env, '/auth/me-aliases', { method: 'GET', token: mine.token })).json()).aliases, []);
+
+  const b = await requestLink(env, sent, 'next-owner@example.com');
+  const theirs = await (await call(env, '/auth/verify-code', { body: { email: 'next-owner@example.com', code: b.code } })).json();
+  const reclaim = await call(env, '/auth/claim', { body: { alias: 'stage' }, token: theirs.token });
+  assert.equal(reclaim.status, 200, 'a released name can be claimed again');
+  const row = db.prepare('SELECT user_id, email, deleted_at FROM alias_claims WHERE alias = ?').get('stage');
+  assert.equal(row.email, 'next-owner@example.com');
+  assert.equal(row.deleted_at, null, 're-claim revives the row');
+  assert.equal((await (await call(env, '/auth/alias?alias=stage', { method: 'GET' })).json()).claimed, true);
+
+  // The first owner cannot take it back while it is live.
+  assert.equal((await call(env, '/auth/claim', { body: { alias: 'stage' }, token: mine.token })).status, 409);
+});
+
+test('schema seam: migrations add deleted_at to alias_claims; users hard-delete reason is on record', async () => {
+  const { env } = makeEnv();
+  const cols = env.ACCOUNTS_DB._raw.prepare('PRAGMA table_info(alias_claims)').all().map((c) => c.name);
+  assert.ok(cols.includes('deleted_at'), 'alias_claims carries deleted_at after migrations');
+  const { readFileSync } = await import('node:fs');
+  const cfg = JSON.parse(readFileSync(new URL('../../dawn-data.json', import.meta.url), 'utf8'));
+  assert.ok((cfg.hardDelete?.users || '').split(/\s+/).length >= 3, 'users hard-delete reason recorded in dawn-data.json');
+  const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+  assert.match(pkg.scripts.deploy, /d1 migrations apply[^&]*&&\s*wrangler deploy/, 'deploy applies migrations before the worker');
+});

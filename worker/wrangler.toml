@@ -5,12 +5,15 @@ compatibility_date = "2025-01-01"
 # Auth backend for OpenQ (the web app itself is hosted on Cloudflare Pages and
 # calls this worker cross-origin with Bearer sessions).
 # Deploy: wrangler deploy (after `wrangler d1 create openq-accounts`
-# and applying schema.sql; set RESEND_API_KEY as a secret).
+# and applying schema.sql; set RESEND_API_KEY as a secret). `npm run deploy`
+# applies migrations/ before `wrangler deploy`, so code never outruns the DB.
 
 [[d1_databases]]
 binding = "ACCOUNTS_DB"
 database_name = "openq-accounts"
 database_id = "2e09037c-59e2-4606-bfa2-498aeaf50749"
+# Ordered schema changes after schema.sql; `npm run deploy` applies them first.
+migrations_dir = "migrations"
 
 [vars]
 APP_ORIGIN = "https://openq.dawnstudio.app"

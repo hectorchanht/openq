@@ -1,0 +1,5 @@
+{
+  "hardDelete": {
+    "users": "users is the @dawn-studio/auth schema verbatim and holds only id + email PII; an erasure request must really remove the email (GDPR Art. 17), and the shared auth layer owns this table, so OpenQ does not fork it with a deleted_at column"
+  }
+}

@@ -165,16 +165,26 @@ export default {
       const { alias: raw } = await readBody(request);
       const alias = normalizeAlias(raw);
       if (!alias) return json(request, env, { ok: false, err: 'invalid-alias' }, 400);
+      // Live claims only: a released (soft-deleted) name is free again.
       const existing = await env.ACCOUNTS_DB
-        .prepare('SELECT alias, user_id FROM alias_claims WHERE alias = ?')
+        .prepare('SELECT alias, user_id FROM alias_claims WHERE alias = ? AND deleted_at IS NULL')
         .bind(alias).first();
       if (existing && existing.user_id !== user.id) {
         return json(request, env, { ok: false, err: 'alias-taken' }, 409);
       }
       if (!existing) {
-        await env.ACCOUNTS_DB
-          .prepare('INSERT INTO alias_claims (alias, user_id, email, claimed_at) VALUES (?, ?, ?, ?)')
+        // Soft delete keeps the released row (alias is the PRIMARY KEY), so
+        // a re-claim revives it for the new owner instead of inserting.
+        const put = await env.ACCOUNTS_DB
+          .prepare(
+            'INSERT INTO alias_claims (alias, user_id, email, claimed_at) VALUES (?, ?, ?, ?) '
+            + 'ON CONFLICT(alias) DO UPDATE SET user_id = excluded.user_id, email = excluded.email, '
+            + 'claimed_at = excluded.claimed_at, deleted_at = NULL WHERE alias_claims.deleted_at IS NOT NULL',
+          )
           .bind(alias, user.id, user.email, Date.now()).run();
+        // 0 rows written = someone else's live claim landed between the read
+        // and the write: refuse rather than report a claim that did not happen.
+        if (!put?.meta?.changes) return json(request, env, { ok: false, err: 'alias-taken' }, 409);
       }
       return json(request, env, { ok: true, alias });
     }
@@ -183,7 +193,7 @@ export default {
       const user = await getSessionUser(store, auth, request);
       if (!user) return json(request, env, { ok: false, err: 'not-signed-in' }, 401);
       const { results } = await env.ACCOUNTS_DB
-        .prepare('SELECT alias, claimed_at FROM alias_claims WHERE user_id = ? ORDER BY claimed_at ASC')
+        .prepare('SELECT alias, claimed_at FROM alias_claims WHERE user_id = ? AND deleted_at IS NULL ORDER BY claimed_at ASC')
         .bind(user.id).all();
       return json(request, env, { ok: true, aliases: results || [] });
     }
@@ -192,7 +202,7 @@ export default {
       const alias = normalizeAlias(url.searchParams.get('alias') || '');
       if (!alias) return json(request, env, { ok: false, err: 'invalid-alias' }, 400);
       const row = await env.ACCOUNTS_DB
-        .prepare('SELECT alias FROM alias_claims WHERE alias = ?')
+        .prepare('SELECT alias FROM alias_claims WHERE alias = ? AND deleted_at IS NULL')
         .bind(alias).first();
       return json(request, env, { ok: true, alias, claimed: !!row });
     }

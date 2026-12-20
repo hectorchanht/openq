@@ -25,10 +25,23 @@ Cloudflare Pages, so it calls this worker cross-origin with Bearer sessions
 ```bash
 npm install
 npx wrangler d1 create openq-accounts        # once; put the id in wrangler.toml
-npx wrangler d1 execute openq-accounts --remote --file=schema.sql
+npx wrangler d1 execute openq-accounts --remote --file=schema.sql   # once, new DB
 npx wrangler secret put RESEND_API_KEY       # dawnstudio.app-scoped sending key
-npx wrangler deploy
+npm run deploy   # = wrangler d1 migrations apply openq-accounts --remote && wrangler deploy
 ```
+
+## Data retention
+
+- `alias_claims` is **soft-deleted** (Dawn-App-Playbook §A): a released page
+  name keeps its row with `deleted_at` set (migration
+  `migrations/0001_alias_claims_deleted_at.sql`); every read filters
+  `deleted_at IS NULL` and a re-claim revives the row. Schema changes go in
+  `migrations/` (applied in name order by `npm run deploy`, and by the test
+  D1 shim), never by editing a live table by hand.
+- `users` is `@dawn-studio/auth`'s table verbatim and holds only email PII;
+  its hard-delete reason (erasure must really remove the email) is recorded in
+  the repo-root `dawn-data.json`.
+- `magic_tokens`, `sessions`, `rate_limits` are ephemeral by design.
 
 Sending identity: `OpenQ <login@dawnstudio.app>` (the verified
 dawnstudio.app Resend domain — OpenQ has no verified domain of its

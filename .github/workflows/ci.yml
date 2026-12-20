@@ -19,4 +19,6 @@ jobs:
       - run: npm run lint
       - run: npm run test:verify-tip
       - run: npm run test:url
+      - run: npm ci --prefix worker
+      - run: npm run test:worker   # auth worker + D1 schema/migrations (soft-delete seam)
       - run: npm run build
