@@ -53,9 +53,12 @@ Custom domains on the Pages project: `openq.hectorchan.com`,
 `openq.dawnstudio.app`, plus aliases `openforum.hectorchan.com`,
 `openmic.hectorchan.com` and `www.openq.hectorchan.com`.
 
-Future deploys (direct upload — the Pages project is not
-GitHub-connected, because connecting it needs a one-time Cloudflare
-dashboard OAuth step for the GitHub app):
+Deploys: `.github/workflows/deploy.yml` runs on every push to `main` —
+tests, build, `wrangler pages deploy`, then a live check with rollback. It
+deploys only while the repo variable `PROD_DEPLOY` is `on` and the secrets
+`CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID` are set; until then the run
+is red and production is unchanged. By hand (direct upload — the Pages
+project is not GitHub-connected):
 
 ```bash
 npm ci

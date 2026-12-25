@@ -9,6 +9,9 @@ const nextConfig = {
   // (src/pages/404.js re-exports Home) — preserving room routing.
   output: 'export',
   images: { unoptimized: true },
+  // Same commit = same build, so .github/deploy/live-check.mjs can tell whether
+  // production serves it (Next's default build id is random).
+  generateBuildId: () => process.env.GITHUB_SHA || null,
 }
 
 module.exports = nextConfig
