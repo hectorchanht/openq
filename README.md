@@ -257,8 +257,9 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ## Configuration
 
-By default the app syncs through a self-hosted Gun relay. Point it at your
-own relay(s) instead:
+By default the app syncs through Dawn's own Gun relay,
+`https://openmic-relay.gowithin.workers.dev/gun` (`src/libs/peers.js`). Point
+it at your own relay(s) instead:
 
 ```bash
 # .env.local
@@ -266,21 +267,26 @@ NEXT_PUBLIC_GUN_PEERS=https://your-relay.example.com/gun
 ```
 
 (Comma-separated for multiple relays — Gun's mesh uses whichever are reachable.)
+The value is baked in at build time. The GitHub deploy sets none, so production
+runs on the defaults: change the relay in `src/libs/peers.js`, not in a hosting
+dashboard. Do not list third-party community relays; the four listed before all
+died unnoticed.
+
+`npm run relay:check` reads the relay out of the live sites' JavaScript, writes
+through one WebSocket and waits for the value on a second. It exits 1 when no
+relay syncs. `.github/workflows/relay-watch.yml` runs it every 30 minutes and
+after every deploy.
 
 ## Self-hosting a relay
 
-The original Heroku relay is long gone. The official relay is now
-[openmic-relay](https://github.com/hectorchanht/openmic-relay) — a
+The relay is [openmic-relay](https://github.com/hectorchanht/openmic-relay) — a
 Cloudflare Worker + Durable Object running a real Gun mesh, with the graph
-journaled to DO storage so history survives restarts (the old Railway
-relay's container filesystem was ephemeral). To run your own:
+journaled to DO storage so history survives restarts. Pushing to its `main`
+deploys it. `GET /healthz` reports its state. To run your own:
 
 1. Deploy [openmic-relay](https://github.com/hectorchanht/openmic-relay)
-   via the Cloudflare dashboard (connect the repo; no build step —
-   deploy command `npx wrangler deploy`). Or deploy the legacy
-   [rushgun-relay](https://github.com/hectorchanht/rushgun-relay)
-   (tiny Node Gun server — Railway, Render, Fly.io, or any Node host).
-2. Set `NEXT_PUBLIC_GUN_PEERS` to `https://your-relay/gun`.
+   to your Cloudflare account (`npx wrangler deploy`, no build step).
+2. Set `NEXT_PUBLIC_GUN_PEERS` to `https://your-relay/gun` and rebuild.
 
 ## Tech
 

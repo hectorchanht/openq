@@ -1,0 +1,27 @@
+name: relay-watch
+# Red when live queues stop syncing. The page probes stay green through that:
+# the app loads fine with every relay dead (2026-12-26).
+# scripts/relay-probe.mjs reads the relays from the JavaScript the live sites
+# serve, so a deploy that ships a wrong relay list turns this red too.
+on:
+  schedule:
+    - cron: "17,47 * * * *"
+  workflow_run:
+    workflows: [deploy]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: relay-watch
+jobs:
+  relay-watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - run: node scripts/relay-probe.mjs
