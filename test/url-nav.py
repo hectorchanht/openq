@@ -171,10 +171,12 @@ with sync_playwright() as pw:
     ctx2 = browser.new_context(viewport={"width": 390, "height": 844})
     page2 = ctx2.new_page()
     page2.goto(shared_url, wait_until="load", timeout=60000)
-    page2.get_by_text("Start this queue as host?").wait_for(state="visible", timeout=30000)
-    page2.get_by_role("button", name="Open queue").click()
+    # The room already exists: the relay hands it to a browser that never saw it.
     sort2 = page2.get_by_label("Sort questions")
     sort2.wait_for(state="visible", timeout=30000)
+    page2.get_by_text("PW deep link question").first.wait_for(state="visible", timeout=30000)
+    if page2.get_by_text("Start this queue as host?").count():
+        fail("fresh context: asked to host a queue that already has one (no relay sync)")
     if sort2.input_value() != "newest":
         fail("fresh context: sort not derived as 'newest' from the shared URL")
     if page2.get_by_role("button", name="📋 All").get_attribute("aria-pressed") != "true":
