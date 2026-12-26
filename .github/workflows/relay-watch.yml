@@ -19,7 +19,7 @@ concurrency:
 jobs:
   relay-watch:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10 # the probe waits up to 2 min per site for a fresh deploy to settle
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

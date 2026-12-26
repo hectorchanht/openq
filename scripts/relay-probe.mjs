@@ -62,7 +62,21 @@ export async function checkRelay(url, timeoutMs = 10_000) {
   }
 }
 
-export async function probe(sites, { timeoutMs, tries = 3, log = console.log } = {}) {
+// Right after a deploy a site can serve the new page before all of its files
+// (404 on openq.hectorchan.com, 2026-12-26). Read page and files again until
+// they fit together; a site still unreadable after `settleMs` throws.
+async function settledRelays(origin, { settleMs, gapMs, log }) {
+  const end = Date.now() + settleMs;
+  for (;;) {
+    try { return await siteRelays(origin); } catch (e) {
+      if (Date.now() + gapMs > end) throw e;
+      log(`wait ${origin}: ${e.message}; trying again`);
+    }
+    await new Promise((r) => setTimeout(r, gapMs));
+  }
+}
+
+export async function probe(sites, { timeoutMs, tries = 3, settleMs = 120_000, gapMs = 10_000, log = console.log } = {}) {
   const checked = new Map();
   const check = async (relay) => {
     if (!checked.has(relay)) {
@@ -77,7 +91,7 @@ export async function probe(sites, { timeoutMs, tries = 3, log = console.log } =
   let ok = true;
   for (const site of sites) {
     let relays = [], why = "its JavaScript names no relay";
-    try { relays = await siteRelays(site); } catch (e) { why = e.message; }
+    try { relays = await settledRelays(site, { settleMs, gapMs, log }); } catch (e) { why = e.message; }
     let live = 0;
     for (const relay of relays) {
       const r = await check(relay);

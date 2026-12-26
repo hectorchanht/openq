@@ -7,10 +7,14 @@ import WebSocket from "ws"; // comes with gun
 import { probe, relaysIn } from "../scripts/relay-probe.mjs";
 
 // A site whose bundle names `relays`, plus a relay that forwards only if told to.
-async function stage(t, { forward = true, relays } = {}) {
+// The bundle answers 404 to its first `missing` requests, as right after a deploy.
+async function stage(t, { forward = true, relays, missing = 0 } = {}) {
   let js = "";
   const server = http.createServer((req, res) => {
-    if (req.url.endsWith(".js")) return res.end(js);
+    if (req.url.endsWith(".js")) {
+      if (missing-- > 0) res.statusCode = 404;
+      return res.end(js);
+    }
     res.setHeader("content-type", "text/html");
     res.end('<script src="/_next/app.js" defer=""></script><script src="https://cdn.invalid/x.js"></script>');
   });
@@ -27,7 +31,7 @@ async function stage(t, { forward = true, relays } = {}) {
 const DEAD = "http://127.0.0.1:1/gun";
 const run = async (site) => {
   const lines = [];
-  return { ok: await probe([site], { timeoutMs: 400, tries: 1, log: (l) => lines.push(l) }), out: lines.join("\n") };
+  return { ok: await probe([site], { timeoutMs: 400, tries: 1, settleMs: 300, gapMs: 20, log: (l) => lines.push(l) }), out: lines.join("\n") };
 };
 
 test("green when the relay the site ships carries a write to a second client", async (t) => {
@@ -52,6 +56,17 @@ test("red when the site ships no relay", async (t) => {
   const r = await run(await stage(t, { relays: [] }));
   assert.equal(r.ok, false);
   assert.match(r.out, /names no relay/);
+});
+
+test("green when a file of the site answers 404 only for a short time", async (t) => {
+  const r = await run(await stage(t, { missing: 2 }));
+  assert.equal(r.ok, true, r.out);
+});
+
+test("red when a file of the site stays 404, naming the file", async (t) => {
+  const r = await run(await stage(t, { missing: Infinity }));
+  assert.equal(r.ok, false);
+  assert.match(r.out, /live queues do not sync.*app\.js answered HTTP 404/);
 });
 
 test("relaysIn reads each relay once and skips longer paths", () => {

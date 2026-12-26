@@ -285,7 +285,8 @@ died unnoticed.
 `npm run relay:check` reads the relay out of the live sites' JavaScript, writes
 through one WebSocket and waits for the value on a second. It exits 1 when no
 relay syncs. `.github/workflows/relay-watch.yml` runs it every 30 minutes and
-after every deploy.
+after every deploy. A site whose page or files cannot be read (a deploy still
+spreading) is read again for up to 2 minutes before that counts as red.
 
 ## Self-hosting a relay
 
