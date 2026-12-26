@@ -130,7 +130,8 @@ export const useThreadMeta = (thread) => {
   const [bump, setBump] = useAtom(hostKeyBumpAtom);
 
   // Host key lives in localStorage. The bump atom refreshes every
-  // useThreadMeta instance when claimHost() is called from any of them.
+  // useThreadMeta instance when createThread() or claimHost() is
+  // called from any of them.
   React.useEffect(() => {
     setHostId(getStoredHostId(thread));
   }, [thread, bump]);
@@ -179,7 +180,7 @@ export const useThreadMeta = (thread) => {
     if (typeof window !== 'undefined') {
       window.localStorage.setItem(`rg_host_${thread}`, id);
     }
-    setHostId(id);
+    setBump((b) => b + 1); // refresh hostId in every useThreadMeta instance
     gun.get(`t/${thread}/meta`).put({
       hostId: id,
       createdAt: Date.now(),

@@ -255,6 +255,16 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
+Browser test (also a gate in `deploy.yml`): opening a queue makes you its host
+at once, with no reload. It needs Playwright for Python; on localhost it blocks
+the relay, so nothing is written to the live graph.
+
+```bash
+npm run build
+python3 test/serve-static.py 8977 out &
+python3 test/host-controls.py http://localhost:8977
+```
+
 ## Configuration
 
 By default the app syncs through Dawn's own Gun relay,

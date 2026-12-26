@@ -47,6 +47,15 @@ jobs:
           npm run test:url
           npm run test:relay
       - run: npm run build
+      - name: Host controls browser test (gate)
+        run: |
+          python3 -m venv "$RUNNER_TEMP/pw"
+          "$RUNNER_TEMP/pw/bin/pip" install -q playwright==1.66.1
+          "$RUNNER_TEMP/pw/bin/playwright" install --with-deps chromium-headless-shell
+          python3 test/serve-static.py 8977 "$OUT" & server=$!
+          trap 'kill $server' EXIT
+          curl -fsS --retry 10 --retry-connrefused --retry-delay 1 -o /dev/null http://localhost:8977/
+          "$RUNNER_TEMP/pw/bin/python" test/host-controls.py http://localhost:8977
       - name: Live-check seam test
         run: node --test .github/deploy/live-check.test.mjs
       - name: Credentials present
