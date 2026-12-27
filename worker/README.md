@@ -33,7 +33,8 @@ npm run deploy   # = wrangler d1 migrations apply openq-accounts --remote && wra
 In production `.github/workflows/deploy-worker.yml` does this: tests, migrations
 (rehearsed on the live schema, restore point recorded, columns read back),
 deploy, live check, rollback on red. Run it by hand with mode `check` (read only)
-or `deploy`. With the repo variable `WORKER_DEPLOY` set to `on`, every push to
+or `deploy`; a `check` run reports as `worker-d1-check`, so its red never reads
+as a failed deploy. With the repo variable `WORKER_DEPLOY` set to `on`, every push to
 main that touches `worker/` deploys. It needs the secret
 `CLOUDFLARE_WORKERS_TOKEN` (Account > D1 > Edit and Workers Scripts > Edit);
 `CLOUDFLARE_API_TOKEN` is for Pages only.

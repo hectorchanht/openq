@@ -26,6 +26,9 @@ concurrency:
   cancel-in-progress: false
 jobs:
   deploy-worker:
+    # Only a run that deploys carries the deploy signal: the surface-paths
+    # watchdog reads a red `check` run under this name as a failed deploy.
+    name: ${{ inputs.mode == 'check' && 'worker-d1-check' || 'deploy-worker' }}
     if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.WORKER_DEPLOY == 'on')
     runs-on: ubuntu-latest
     timeout-minutes: 15
