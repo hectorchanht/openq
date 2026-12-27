@@ -18,7 +18,7 @@ Cloudflare Pages, so it calls this worker cross-origin with Bearer sessions
 | `POST /auth/claim` | Claim a private-page name (Bearer) |
 | `GET /auth/me-aliases` | My claimed page names (Bearer) |
 | `GET /auth/alias?alias=x` | Public claimed check (never leaks the email) |
-| `GET /health` | Liveness |
+| `GET /health` | Liveness, and the deployed commit (`build`) |
 
 ## Deploy
 
@@ -29,6 +29,14 @@ npx wrangler d1 execute openq-accounts --remote --file=schema.sql   # once, new 
 npx wrangler secret put RESEND_API_KEY       # dawnstudio.app-scoped sending key
 npm run deploy   # = wrangler d1 migrations apply openq-accounts --remote && wrangler deploy
 ```
+
+In production `.github/workflows/deploy-worker.yml` does this: tests, migrations
+(rehearsed on the live schema, restore point recorded, columns read back),
+deploy, live check, rollback on red. Run it by hand with mode `check` (read only)
+or `deploy`. With the repo variable `WORKER_DEPLOY` set to `on`, every push to
+main that touches `worker/` deploys. It needs the secret
+`CLOUDFLARE_WORKERS_TOKEN` (Account > D1 > Edit and Workers Scripts > Edit);
+`CLOUDFLARE_API_TOKEN` is for Pages only.
 
 ## Data retention
 

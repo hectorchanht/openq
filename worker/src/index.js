@@ -18,7 +18,7 @@
 //   POST /auth/claim         { alias }          → claim a page name (Bearer)
 //   GET  /auth/me-aliases                       → my claimed aliases (Bearer)
 //   GET  /auth/alias?alias=x                    → { alias, claimed } (public)
-//   GET  /health                                → { ok: true }
+//   GET  /health                                → { ok: true, build } (deployed commit)
 //
 // Alias claims replace what Gun passwords "protected": the private page
 // u/<alias>. Gun accounts were keypairs with no email attached, so there
@@ -103,7 +103,7 @@ export default {
       return new Response(null, { status: 204, headers: corsHeaders(request, env) });
     }
 
-    if (path === '/health') return json(request, env, { ok: true, service: 'openq-auth' });
+    if (path === '/health') return json(request, env, { ok: true, service: 'openq-auth', build: env.BUILD_SHA || null });
     if (!path.startsWith('/auth/')) return json(request, env, { error: 'not found' }, 404);
 
     const auth = makeAuth(env);

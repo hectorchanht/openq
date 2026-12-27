@@ -45,6 +45,13 @@ async function requestLink(env, sent, email = EMAIL) {
   return { code, token, mail };
 }
 
+test('health names the deployed commit (deploy-worker.yml live check reads it)', async () => {
+  const { env } = makeEnv();
+  env.BUILD_SHA = 'abc123';
+  const data = await (await call(env, '/health', { method: 'GET' })).json();
+  assert.deepEqual(data, { ok: true, service: 'openq-auth', build: 'abc123' });
+});
+
 test('request-link: one email carries BOTH the button link and the 6-digit code', async () => {
   const { env, sent } = makeEnv();
   const { mail } = await requestLink(env, sent);

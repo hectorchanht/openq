@@ -1,0 +1,79 @@
+name: deploy-worker
+# The openq-auth worker and its D1 (openq-accounts). The web app is deploy.yml.
+# Order: tests -> migrations (rehearsed, restore point, read back) -> deploy ->
+# live == this commit; a failed live check rolls the worker back. Migrations only
+# add, so the previous worker keeps working on the new schema.
+#
+# Token: secret CLOUDFLARE_WORKERS_TOKEN (Account > D1 > Edit + Workers Scripts >
+# Edit), else CLOUDFLARE_API_TOKEN. The latter is Pages only and is shared with
+# other repos, so prefer the first.
+# Runs by hand (workflow_dispatch; `check` changes nothing), and on a push to main
+# that touches worker/ once the repo variable WORKER_DEPLOY is 'on'.
+on:
+  push:
+    branches: [main]
+    paths: ['worker/**', '.github/workflows/deploy-worker.yml']
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [check, deploy]
+        default: check
+permissions:
+  contents: read
+concurrency:
+  group: deploy-worker
+  cancel-in-progress: false
+jobs:
+  deploy-worker:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.WORKER_DEPLOY == 'on')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: worker
+    env:
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      ORIGIN: https://openq-auth.gowithin.workers.dev
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - run: npm ci
+      - name: Tests (gate)
+        run: npm test
+      - name: Check migrations (read only)
+        if: inputs.mode == 'check'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_WORKERS_TOKEN || secrets.CLOUDFLARE_API_TOKEN }}
+        run: node scripts/d1-migrate.mjs --check
+      - name: Migrate D1
+        if: inputs.mode != 'check'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_WORKERS_TOKEN || secrets.CLOUDFLARE_API_TOKEN }}
+        run: node scripts/d1-migrate.mjs
+      - name: Deploy the worker
+        id: deploy
+        if: inputs.mode != 'check'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_WORKERS_TOKEN || secrets.CLOUDFLARE_API_TOKEN }}
+        run: npx wrangler deploy --var "BUILD_SHA:$GITHUB_SHA"
+      - name: Live == this commit
+        id: live
+        if: inputs.mode != 'check'
+        run: |
+          for i in 1 2 3 4 5 6; do
+            if curl -fsS "$ORIGIN/health" | grep -q "\"build\":\"$GITHUB_SHA\"" \
+              && curl -fsS "$ORIGIN/auth/alias?alias=deploy-check" | grep -q '"ok":true' \
+              && curl -fsS "$ORIGIN/auth/session" | grep -q '"user":null'; then
+              echo "::notice title=live::$ORIGIN serves $GITHUB_SHA"; exit 0
+            fi
+            echo "try $i: not live yet"; sleep 10
+          done
+          echo "::error title=live::$ORIGIN does not serve $GITHUB_SHA"; exit 1
+      - name: Roll the worker back
+        if: failure() && steps.deploy.outcome == 'success' && steps.live.outcome == 'failure'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_WORKERS_TOKEN || secrets.CLOUDFLARE_API_TOKEN }}
+        run: npx wrangler rollback --name openq-auth --yes --message "live check failed for $GITHUB_SHA"
