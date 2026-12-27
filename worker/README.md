@@ -38,10 +38,20 @@ npm run deploy   # = wrangler d1 migrations apply openq-accounts --remote && wra
   `deleted_at IS NULL` and a re-claim revives the row. Schema changes go in
   `migrations/` (applied in name order by `npm run deploy`, and by the test
   D1 shim), never by editing a live table by hand.
-- `users` is `@dawn-studio/auth`'s table verbatim and holds only email PII;
-  its hard-delete reason (erasure must really remove the email) is recorded in
-  the repo-root `dawn-data.json`.
+- `users` is **soft-deleted** too (`migrations/0002_users_deleted_at.sql`, the
+  column `@dawn-studio/auth` 0.4.0 defines):
+  `UPDATE users SET deleted_at = <epoch ms> WHERE id = ?` ends that user's
+  sessions at once. Signing in again with the same email opens a new account;
+  the old row stays, its email renamed to `deleted:<id>:<email>`. The page
+  names the old account claimed stay with it until they are released.
+  A soft-deleted row still holds the email, so an erasure request (GDPR
+  Art. 17) must really delete the row, with a `hard-delete: <reason>` on
+  that line.
 - `magic_tokens`, `sessions`, `rate_limits` are ephemeral by design.
+
+`@dawn-studio/auth` is pinned to a commit of `hectorchanht/dawn-auth`, because
+npm still serves 0.2.1 and the `users` filter came in 0.4.0. Once 0.4.0 is on
+npm, change the dependency to `^0.4.0`.
 
 Sending identity: `OpenQ <login@dawnstudio.app>` (the verified
 dawnstudio.app Resend domain — OpenQ has no verified domain of its

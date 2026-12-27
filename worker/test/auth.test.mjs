@@ -172,13 +172,41 @@ test('alias claim soft delete: released row is hidden everywhere and re-claimabl
   assert.equal((await call(env, '/auth/claim', { body: { alias: 'stage' }, token: mine.token })).status, 409);
 });
 
-test('schema seam: migrations add deleted_at to alias_claims; users hard-delete reason is on record', async () => {
+// Soft delete for users: the filter lives in @dawn-studio/auth >= 0.4.0, the
+// column in migrations/0002. This fails if either one is missing.
+test('user soft delete: the session is refused and the same email opens a new account', async () => {
+  const { env, sent } = makeEnv();
+  const signIn = async () => {
+    const { code } = await requestLink(env, sent);
+    return (await call(env, '/auth/verify-code', { body: { email: EMAIL, code } })).json();
+  };
+  const session = async (token) => (await (await call(env, '/auth/session', { method: 'GET', token })).json()).user;
+
+  const old = await signIn();
+  assert.equal((await session(old.token)).id, old.user.id, 'live before the delete');
+
+  const db = env.ACCOUNTS_DB._raw;
+  db.prepare('UPDATE users SET deleted_at = ? WHERE id = ?').run(Date.now(), old.user.id);
+  assert.equal(await session(old.token), null, 'a deleted user has no session');
+  assert.equal((await call(env, '/auth/claim', { body: { alias: 'ghost' }, token: old.token })).status, 401);
+
+  const fresh = await signIn();
+  assert.notEqual(fresh.user.id, old.user.id, 'signing in again opens a new account');
+  assert.equal((await session(fresh.token)).email, EMAIL);
+  assert.equal(await session(old.token), null, 'the old session stays dead');
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM users').get().n, 2, 'the old row is kept');
+});
+
+test('schema seam: migrations add deleted_at to alias_claims and users; no blanket hard-delete reason is left', async () => {
   const { env } = makeEnv();
-  const cols = env.ACCOUNTS_DB._raw.prepare('PRAGMA table_info(alias_claims)').all().map((c) => c.name);
-  assert.ok(cols.includes('deleted_at'), 'alias_claims carries deleted_at after migrations');
-  const { readFileSync } = await import('node:fs');
-  const cfg = JSON.parse(readFileSync(new URL('../../dawn-data.json', import.meta.url), 'utf8'));
-  assert.ok((cfg.hardDelete?.users || '').split(/\s+/).length >= 3, 'users hard-delete reason recorded in dawn-data.json');
+  for (const table of ['alias_claims', 'users']) {
+    const cols = env.ACCOUNTS_DB._raw.prepare(`PRAGMA table_info(${table})`).all().map((c) => c.name);
+    assert.ok(cols.includes('deleted_at'), `${table} carries deleted_at after migrations`);
+  }
+  const { existsSync, readFileSync } = await import('node:fs');
+  const cfgUrl = new URL('../../dawn-data.json', import.meta.url);
+  const cfg = existsSync(cfgUrl) ? JSON.parse(readFileSync(cfgUrl, 'utf8')) : {};
+  assert.equal(cfg.hardDelete?.users, undefined, 'users is soft-deleted: a real erasure gives its reason on the line');
   const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
   assert.match(pkg.scripts.deploy, /d1 migrations apply[^&]*&&\s*wrangler deploy/, 'deploy applies migrations before the worker');
 });

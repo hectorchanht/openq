@@ -1,6 +1,9 @@
 -- OpenQ auth D1 schema.
 -- Part 1 is @dawn-studio/auth's schema.sql verbatim (the Dawn app-auth
 -- standard): users / magic_tokens / sessions / rate_limits.
+-- This file is the starting point only: columns added later live in
+-- migrations/ (users.deleted_at = 0002, alias_claims.deleted_at = 0001).
+-- Do not repeat them here, or a new database fails on a duplicate column.
 -- PII ISOLATION: this DB holds emails — keep it separate from any
 -- analytics DB. Apply with:
 --   wrangler d1 execute openq-accounts --remote --file=schema.sql
