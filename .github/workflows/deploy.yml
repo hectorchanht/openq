@@ -46,6 +46,7 @@ jobs:
           npm run test:verify-tip
           npm run test:url
           npm run test:relay
+          npm run test:icons
       - run: npm run build
       - name: Host controls browser test (gate)
         run: |
