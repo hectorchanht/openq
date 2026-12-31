@@ -24,6 +24,7 @@
     "dev": "next dev",
     "lint": "next lint",
     "start": "next start",
+    "test": "npm run test:verify-tip && npm run test:url && npm run test:relay && npm run test:icons && npm run test:worker",
     "test:worker": "npm --prefix worker test",
     "test:verify-tip": "node --test test/verify-tip.test.mjs",
     "icons": "node scripts/app-icons.mjs",
