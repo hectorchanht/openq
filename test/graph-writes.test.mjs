@@ -1,7 +1,6 @@
 // Failing-if-broken: what the host and audience actions in src/libs/hooks.js
 // write to the graph. A recording stub stands in for gun.js, so nothing
-// reaches a relay. It checks the writes only; whether the app then shows them
-// is test/room-interactions.py.
+// reaches a relay. It checks the writes only, not whether the app then shows them.
 // Run: node --test test/graph-writes.test.mjs
 import assert from "node:assert/strict";
 import test, { beforeEach } from "node:test";

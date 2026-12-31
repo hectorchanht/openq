@@ -16,22 +16,19 @@ const source = readdirSync(root + "src", { recursive: true })
   .map((f) => read(`src/${f}`))
   .join("\n");
 
-// Every `run:` text of the two gating workflows, with `npm run x` expanded.
+// Every `run:` text of the two gating workflows, with `npm test` and `npm run x` expanded.
 const gates = ["ci", "deploy"]
   .map((w) => read(`.github/workflows/${w}.yml`))
   .join("\n")
   .replace(/^\s*#.*$/gm, "")
+  .replace(/npm test\b/g, "npm run test")
   .replace(/npm run ([\w:-]+)/g, (all, name) => `${all} ${pkg.scripts[name] ?? ""}`);
+
+const runs = (f) => gates.includes(`test/${f}`) || (f.endsWith(".test.mjs") && gates.includes("node --test --test-concurrency=1 'test/*.test.mjs'"));
 
 // Tests no gate runs yet. Only ever shorten this list.
 const NOT_IN_CI = [
-  "auth-client.test.mjs",
-  "dawn-analytics.test.mjs",
-  "deploy-dist.test.mjs",
-  "graph-writes.test.mjs",
   "header-scroll.py",
-  "helpers.test.mjs",
-  "room-interactions.py", // red on the current app
   "url-nav.py", // writes to the live relay
 ];
 
@@ -39,7 +36,7 @@ test("every test file runs in ci.yml or deploy.yml, or is a listed exception", (
   const files = readdirSync(root + "test").filter(
     (f) => /\.(test\.mjs|py)$/.test(f) && f !== "serve-static.py"
   );
-  assert.deepEqual(files.filter((f) => !gates.includes(`test/${f}`)).sort(), NOT_IN_CI);
+  assert.deepEqual(files.filter((f) => !runs(f)).sort(), NOT_IN_CI);
 });
 
 test("every npm script and repo file the READMEs name exists", () => {
