@@ -22,6 +22,7 @@ export const RESERVED_SEGMENTS = new Set([
   // src/pages + functions
   'settings', 'auth', 'api', 'u', '404', 'index', '_app', '_document',
   // public/
+  '_routes.json',
   'favicon.ico', 'favicon-16x16.png', 'favicon-32x32.png',
   'apple-touch-icon.png', 'og.png', 'robots.txt', 'sitemap.xml',
   'site.webmanifest', 'logo.png', 'logo.svg', 'logo-64.png', 'logo-128.png',
@@ -58,6 +59,16 @@ export const parsePath = (asPath) => {
     return { thread: segs[0], alias: '' };
   }
   return { thread: '', alias: '' };
+};
+
+// Does this request path belong to a room or a private page, so that the
+// server answers 200 with the app shell (functions/_middleware.js)? A last
+// segment with a file extension (/x.png, /.env) is a missing file: it stays
+// 404, though the browser still opens a room of that name.
+export const isQueuePath = (pathname) => {
+  const { thread, alias } = parsePath(pathname);
+  const last = decodeSafe(String(pathname || '').split('/').filter(Boolean).pop() || '');
+  return Boolean(thread || alias) && !/\.[a-z][a-z0-9]{1,10}$/i.test(last);
 };
 
 export const roomPath = (name) => `/${encodeURIComponent(nameToSegment(name))}`;

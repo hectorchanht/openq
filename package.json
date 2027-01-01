@@ -30,6 +30,7 @@
     "icons": "node scripts/app-icons.mjs",
     "test:icons": "node --test test/app-icons.test.mjs",
     "test:url": "node --test test/url.test.mjs",
+    "test:room-status": "node --test test/room-status.test.mjs",
     "test:relay": "node --test test/gun-peers.test.mjs test/relay-probe.test.mjs",
     "relay:check": "node scripts/relay-probe.mjs",
     "deploy:pages": "npm run build && npx --yes wrangler@4 pages deploy out --project-name openq",

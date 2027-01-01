@@ -26,7 +26,7 @@
 
 ## 託管及部署 — Cloudflare Pages
 
-Web app 託管於 **Cloudflare Pages**（project `openq`，https://openq.pages.dev），於 2026-11-29 由 Vercel 遷移過來。它是**靜態 export**（`next.config.js` 的 `output: 'export'` → `out/`）：app 完全在 client 端執行，因此沒有 server runtime。不明路徑會送出 `404.html`，即 app shell（`src/pages/404.js` re-export Home），從而保留 client 端的 room routing（`/<queue>`、`/u/<alias>`）。原有唯一的 API route 改為 Pages Function，位於 `functions/api/verify-tip.js`，因此對 client 而言 `POST /api/verify-tip` 並無改變。登入 backend 仍為獨立的 `openq-auth` Worker + D1，位於 `worker/`（遷移時未有改動）。
+Web app 託管於 **Cloudflare Pages**（project `openq`，https://openq.pages.dev），於 2026-11-29 由 Vercel 遷移過來。它是**靜態 export**（`next.config.js` 的 `output: 'export'` → `out/`）：app 完全在 client 端執行，因此沒有 server runtime。不明路徑會送出 `404.html`，即 app shell（`src/pages/404.js` re-export Home），從而保留 client 端的 room routing（`/<queue>`、`/u/<alias>`）；`functions/_middleware.js` 令這些路徑以 200 回應，缺失的檔案則仍為 404。原有唯一的 API route 改為 Pages Function，位於 `functions/api/verify-tip.js`，因此對 client 而言 `POST /api/verify-tip` 並無改變。登入 backend 仍為獨立的 `openq-auth` Worker + D1，位於 `worker/`（遷移時未有改動）。
 
 Pages project 的 custom domain：`openq.hectorchan.com`、`openq.dawnstudio.app`，另有別名 `openforum.hectorchan.com`、`openmic.hectorchan.com` 及 `www.openq.hectorchan.com`。
 

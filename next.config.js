@@ -6,7 +6,8 @@ const nextConfig = {
   // Cloudflare Pages hosting (migrated off Vercel 2026-11-29): the app is
   // 100% client-side (no SSR/SSG data fetching), so ship a static export.
   // Unknown paths are served Pages' 404.html — which is this app's shell
-  // (src/pages/404.js re-exports Home) — preserving room routing.
+  // (src/pages/404.js re-exports Home) — preserving room routing;
+  // functions/_middleware.js makes that a 200 for room paths.
   output: 'export',
   images: { unoptimized: true },
   // Same commit = same build, so .github/deploy/live-check.mjs can tell whether

@@ -46,7 +46,8 @@ https://openq.pages.dev), migrated off Vercel on 2026-11-29. It is a
 the app is 100% client-side, so there is no server runtime. Unknown
 paths serve `404.html` — the app shell (`src/pages/404.js` re-exports
 Home) — which preserves client-side room routing (`/<queue>`,
-`/u/<alias>`). The one former API route lives on as a Pages Function
+`/u/<alias>`); `functions/_middleware.js` answers those paths with 200,
+while a missing file stays 404. The one former API route lives on as a Pages Function
 at `functions/api/verify-tip.js`, so `POST /api/verify-tip` is
 unchanged for the client. The auth backend stays the separate
 `openq-auth` Worker + D1 in `worker/` (untouched by the migration).

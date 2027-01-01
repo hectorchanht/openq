@@ -3,7 +3,9 @@
 static export: unknown paths are answered with the app's 404.html
 (status 404) — which is the app shell — instead of the server's own
 error page (python -m http.server serves ITS error page, which makes
-client-side room routing untestable locally).
+client-side room routing untestable locally). In production
+functions/_middleware.js turns that 404 into a 200 for room paths; that
+is not mirrored here.
 
 Usage: python3 test/serve-static.py [port] [directory]   (defaults 8977, out)
 """

@@ -20,6 +20,7 @@ test("the generated worker serves the tip API and hands everything else to the s
   mkdirSync(path.join(dir, "deploy-dist"));
   writeFileSync(path.join(dir, "deploy-dist/stale.js"), "old");
   cpSync(path.join(root, "functions"), path.join(dir, "functions"), { recursive: true });
+  cpSync(path.join(root, "src/libs/url.js"), path.join(dir, "src/libs/url.js"));
   writeFileSync(path.join(dir, "package.json"), '{"type":"module"}');
   execFileSync(process.execPath, [path.join(root, "scripts/build-deploy-dist.mjs")], { cwd: dir });
 
@@ -28,9 +29,12 @@ test("the generated worker serves the tip API and hands everything else to the s
 
   const { default: worker, ...others } = await import(pathToFileURL(path.join(dir, "deploy-dist/_worker.js")));
   assert.deepEqual(Object.keys(others), []);
-  const env = { ASSETS: { fetch: async (r) => new Response(`asset ${new URL(r.url).pathname}`) } };
+  const env = { ASSETS: { fetch: async (r) => new Response(`asset ${new URL(r.url).pathname}`, { status: 404 }) } };
   const get = (p, init) => worker.fetch(new Request(`https://openq.test${p}`, init), env);
-  assert.equal(await (await get("/town-hall")).text(), "asset /town-hall");
+  const room = await get("/town-hall");
+  assert.equal(room.status, 200);
+  assert.equal(await room.text(), "asset /town-hall");
+  assert.equal((await get("/missing.png")).status, 404);
   assert.equal((await get("/api/verify-tip")).status, 405);
   const empty = await get("/api/verify-tip", { method: "POST", body: '{"licenseKey":""}' });
   assert.deepEqual(await empty.json(), { ok: false });
