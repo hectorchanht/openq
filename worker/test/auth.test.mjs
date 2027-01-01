@@ -49,7 +49,10 @@ test('health names the deployed commit (deploy-worker.yml live check reads it)',
   const { env } = makeEnv();
   env.BUILD_SHA = 'abc123';
   const data = await (await call(env, '/health', { method: 'GET' })).json();
-  assert.deepEqual(data, { ok: true, service: 'openq-auth', build: 'abc123' });
+  assert.deepEqual(data, {
+    ok: true, service: 'openq-auth', build: 'abc123',
+    columns: { 'alias_claims.deleted_at': true, 'users.deleted_at': true },
+  });
 });
 
 test('request-link: one email carries BOTH the button link and the 6-digit code', async () => {

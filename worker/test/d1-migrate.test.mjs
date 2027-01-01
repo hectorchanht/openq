@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
-import { migrate } from '../scripts/d1-migrate.mjs';
+import { migrate, noD1Access } from '../scripts/d1-migrate.mjs';
 
 const at = (p) => new URL(`../${p}`, import.meta.url);
 const files = readdirSync(at('migrations')).filter((f) => f.endsWith('.sql')).sort();
@@ -62,4 +62,11 @@ test('no bookmark: no migration; an apply that did nothing: refused', async () =
   await assert.rejects(migrate(noPoint, quiet), /restore point/);
   assert.deepEqual(noPoint.calls, ['bookmark']);
   await assert.rejects(migrate(liveDb({ applyBreaks: true }), quiet), /production after migrating lacks: .*users\.deleted_at/);
+});
+
+test('only a token without D1 access defers to the worker; any other failure stops the lane', () => {
+  assert.ok(noD1Access(new Error('wrangler d1 execute failed (exit 1): not authorized to access this service [code: 7403]')));
+  for (const m of ['duplicate column name: deleted_at', 'Authentication error [code: 10000]', 'production D1 is behind this commit', 'database 7403aaaa failed']) {
+    assert.ok(!noD1Access(new Error(m)), m);
+  }
 });

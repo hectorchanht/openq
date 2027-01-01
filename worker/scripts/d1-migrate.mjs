@@ -11,6 +11,10 @@
 //    apply the pending files there, compare with what this commit expects. A
 //    column somebody added by hand fails here, before production is touched.
 // 3. Record the Time Travel bookmark (restore point), apply, read back.
+//
+// A token without D1 access (Cloudflare code 7403) skips all this with a
+// warning: the worker adds the same columns through its own binding
+// (src/schema.js), and the lane's live check requires /health to confirm them.
 import { execFileSync } from 'node:child_process';
 import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
@@ -73,6 +77,8 @@ export async function migrate(d1, { check = false, root = ROOT, log = console.lo
   return { pending, bookmark };
 }
 
+export const noD1Access = (e) => /code: 7403\b/.test(e.message);
+
 function wrangler(...args) {
   try {
     return execFileSync('npx', ['wrangler', 'd1', ...args], {
@@ -93,6 +99,10 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     apply: () => console.log(wrangler('migrations', 'apply', DB, '--remote')),
     bookmark: () => JSON.parse(wrangler('time-travel', 'info', DB, '--json')).bookmark,
   }, { check: flag === '--check', log }).catch((e) => {
+    if (noD1Access(e)) {
+      console.log('::warning title=d1::the token has no D1 access: not checked here, the worker adds missing columns itself and /health reports them');
+      return;
+    }
     console.error(`::error title=d1::${String(e.message).replaceAll('\n', ' ')}`);
     process.exit(1);
   });

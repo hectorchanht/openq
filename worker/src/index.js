@@ -18,7 +18,7 @@
 //   POST /auth/claim         { alias }          → claim a page name (Bearer)
 //   GET  /auth/me-aliases                       → my claimed aliases (Bearer)
 //   GET  /auth/alias?alias=x                    → { alias, claimed } (public)
-//   GET  /health                                → { ok: true, build } (deployed commit)
+//   GET  /health                                → { ok, build, columns }; 503 while a D1 column is missing
 //
 // Alias claims replace what Gun passwords "protected": the private page
 // u/<alias>. Gun accounts were keypairs with no email attached, so there
@@ -35,6 +35,7 @@ import {
   destroySession,
   requestIp,
 } from '@dawn-studio/auth';
+import { ensureColumns } from './schema.js';
 
 const DEFAULT_APP_ORIGIN = 'https://openq.dawnstudio.app';
 const DEFAULT_ORIGINS = [
@@ -103,8 +104,13 @@ export default {
       return new Response(null, { status: 204, headers: corsHeaders(request, env) });
     }
 
-    if (path === '/health') return json(request, env, { ok: true, service: 'openq-auth', build: env.BUILD_SHA || null });
+    if (path === '/health') {
+      const columns = await ensureColumns(env.ACCOUNTS_DB);
+      const ok = Object.values(columns).every(Boolean);
+      return json(request, env, { ok, service: 'openq-auth', build: env.BUILD_SHA || null, columns }, ok ? 200 : 503);
+    }
     if (!path.startsWith('/auth/')) return json(request, env, { error: 'not found' }, 404);
+    await ensureColumns(env.ACCOUNTS_DB); // the queries below read these columns
 
     const auth = makeAuth(env);
     const store = createD1Store(env.ACCOUNTS_DB);

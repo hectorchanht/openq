@@ -5,8 +5,9 @@ name: deploy-worker
 # add, so the previous worker keeps working on the new schema.
 #
 # Token: secret CLOUDFLARE_WORKERS_TOKEN (Account > D1 > Edit + Workers Scripts >
-# Edit), else CLOUDFLARE_API_TOKEN. The latter is Pages only and is shared with
-# other repos, so prefer the first.
+# Edit), else CLOUDFLARE_API_TOKEN, which has no D1 access: the migration step
+# then only warns, and the worker adds the columns itself (worker/src/schema.js).
+# The live check needs /health to confirm every column either way.
 # Runs by hand (workflow_dispatch; `check` changes nothing), and on a push to main
 # that touches worker/ once the repo variable WORKER_DEPLOY is 'on'.
 on:
@@ -51,6 +52,14 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_WORKERS_TOKEN || secrets.CLOUDFLARE_API_TOKEN }}
         run: node scripts/d1-migrate.mjs --check
+      - name: Live bindings, names only (a deploy must not drop one)
+        if: inputs.mode == 'check'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_WORKERS_TOKEN || secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/openq-auth/settings" \
+            | jq -r '"::notice title=bindings::" + ([.result.bindings[] | "\(.name)(\(.type))"] | sort | join(", "))'
       - name: Migrate D1
         if: inputs.mode != 'check'
         env:
@@ -67,7 +76,7 @@ jobs:
         if: inputs.mode != 'check'
         run: |
           for i in 1 2 3 4 5 6; do
-            if curl -fsS "$ORIGIN/health" | grep -q "\"build\":\"$GITHUB_SHA\"" \
+            if curl -fsS "$ORIGIN/health" | grep "\"build\":\"$GITHUB_SHA\"" | grep -q '"users.deleted_at":true' \
               && curl -fsS "$ORIGIN/auth/alias?alias=deploy-check" | grep -q '"ok":true' \
               && curl -fsS "$ORIGIN/auth/session" | grep -q '"user":null'; then
               echo "::notice title=live::$ORIGIN serves $GITHUB_SHA"; exit 0

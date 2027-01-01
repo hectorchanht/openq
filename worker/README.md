@@ -18,7 +18,7 @@ Cloudflare Pages, so it calls this worker cross-origin with Bearer sessions
 | `POST /auth/claim` | Claim a private-page name (Bearer) |
 | `GET /auth/me-aliases` | My claimed page names (Bearer) |
 | `GET /auth/alias?alias=x` | Public claimed check (never leaks the email) |
-| `GET /health` | Liveness, and the deployed commit (`build`) |
+| `GET /health` | Liveness, the deployed commit (`build`) and the migrated columns; 503 while one is missing |
 
 ## Deploy
 
@@ -35,9 +35,14 @@ In production `.github/workflows/deploy-worker.yml` does this: tests, migrations
 deploy, live check, rollback on red. Run it by hand with mode `check` (read only)
 or `deploy`; a `check` run reports as `worker-d1-check`, so its red never reads
 as a failed deploy. With the repo variable `WORKER_DEPLOY` set to `on`, every push to
-main that touches `worker/` deploys. It needs the secret
-`CLOUDFLARE_WORKERS_TOKEN` (Account > D1 > Edit and Workers Scripts > Edit);
-`CLOUDFLARE_API_TOKEN` is for Pages only.
+main that touches `worker/` deploys.
+
+It uses the secret `CLOUDFLARE_WORKERS_TOKEN` (Account > D1 > Edit and Workers
+Scripts > Edit) if there is one, else `CLOUDFLARE_API_TOKEN`. That one has no D1
+access, so the lane's migration step only warns, and the worker adds the missing
+columns through its own binding on the first request (`src/schema.js`). It also
+records them in `d1_migrations`, so wrangler does not apply them twice. A new
+migration needs an entry in `src/schema.js`; a test compares the two.
 
 ## Data retention
 
