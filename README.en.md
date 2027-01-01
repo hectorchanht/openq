@@ -266,6 +266,7 @@ the relay, so nothing is written to the live graph.
 npm run build
 python3 test/serve-static.py 8977 out &
 python3 test/host-controls.py http://localhost:8977
+python3 test/hydration.py http://localhost:8977   # no React error at first load, whatever year the visitor's clock says
 ```
 
 ## Configuration

@@ -10,6 +10,9 @@ const nextConfig = {
   // functions/_middleware.js makes that a 200 for room paths.
   output: 'export',
   images: { unoptimized: true },
+  // The HTML is rendered once, here. Reading the clock during render would give
+  // another year in the browser around New Year and break hydration.
+  env: { BUILD_YEAR: String(new Date().getFullYear()) },
   // Same commit = same build, so .github/deploy/live-check.mjs can tell whether
   // production serves it (Next's default build id is random).
   generateBuildId: () => process.env.GITHUB_SHA || null,
