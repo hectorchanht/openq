@@ -49,6 +49,10 @@ jobs:
           npm run test:relay
           npm run test:icons
       - run: npm run build
+      - name: Dawn Offline (sw.js lists every file the site opens with when there is no network)
+        run: |
+          curl -fsSL --retry 5 --retry-all-errors -o "$RUNNER_TEMP/dawn-publish.mjs" https://raw.githubusercontent.com/hectorchanht/dawn-studio/main/lib/dawn-publish/v1/dawn-publish.mjs
+          node "$RUNNER_TEMP/dawn-publish.mjs" offline "$OUT"
       - name: Browser tests (gate)
         run: |
           python3 -m venv "$RUNNER_TEMP/pw"
