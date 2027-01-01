@@ -35,7 +35,7 @@ const NOT_IN_CI = [
 
 test("every test file runs in ci.yml or deploy.yml, or is a listed exception", () => {
   const files = readdirSync(root + "test").filter(
-    (f) => /\.(test\.mjs|py)$/.test(f) && f !== "serve-static.py"
+    (f) => /\.(test\.mjs|py)$/.test(f) && !["serve-static.py", "room_page.py"].includes(f)
   );
   assert.deepEqual(files.filter((f) => !runs(f)).sort(), NOT_IN_CI);
 });

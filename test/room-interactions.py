@@ -24,6 +24,8 @@ from urllib.parse import urlparse
 
 from playwright.sync_api import Error, expect, sync_playwright
 
+from room_page import open_and_ask
+
 BASE = (sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8977").rstrip("/")
 if urlparse(BASE).hostname not in ("localhost", "127.0.0.1"):
     sys.exit("localhost only: this test never writes to the live graph")
@@ -51,13 +53,7 @@ with sync_playwright() as pw:
     page = context.new_page()
     page.set_default_timeout(WAIT)
 
-    page.goto(f"{BASE}/{ROOM}", wait_until="load", timeout=60000)
-    page.get_by_role("button", name="Open queue").click(timeout=30000)
-    composer = page.get_by_placeholder("Ask a question")
-    composer.fill(QUESTION)
-    composer.press("Enter")
-    card = page.locator('[id^="q-"]').filter(has_text=QUESTION)
-    card.wait_for(state="visible", timeout=30000)
+    card = open_and_ask(page, f"{BASE}/{ROOM}", QUESTION)
 
     def upvote():
         card.get_by_label("upvote", exact=True).click()

@@ -32,6 +32,8 @@ from urllib.parse import urlparse
 from playwright.sync_api import TimeoutError as PWTimeout
 from playwright.sync_api import expect, sync_playwright
 
+from room_page import open_and_ask
+
 BASE = (sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8977").rstrip("/")
 LOCAL = urlparse(BASE).hostname in ("localhost", "127.0.0.1")
 ROOM = f"pwhost{uuid.uuid4().hex[:12]}"
@@ -157,13 +159,7 @@ with sync_playwright() as pw:
     loads = []
     page.on("load", lambda: loads.append(page.url))
 
-    page.goto(f"{BASE}/{ROOM}", wait_until="load", timeout=60000)
-    page.get_by_role("button", name="Open queue").click(timeout=30000)
-    composer = page.get_by_placeholder("Ask a question")
-    composer.fill(QUESTION)
-    composer.press("Enter")
-    card = page.locator('[id^="q-"]').filter(has_text=QUESTION)
-    card.wait_for(state="visible", timeout=30000)
+    card = open_and_ask(page, f"{BASE}/{ROOM}", QUESTION)
 
     controls = {
         "delete": card.get_by_label("delete post"),
