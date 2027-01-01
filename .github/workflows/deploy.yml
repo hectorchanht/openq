@@ -31,6 +31,7 @@ jobs:
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       PROJECT: ${{ vars.PAGES_PROJECT || 'openq' }}
       ORIGIN: https://openq.dawnstudio.app
+      ORIGIN_OLD: https://openq.hectorchan.com
       OUT: out
       PROD: ${{ github.ref == 'refs/heads/main' && vars.PROD_DEPLOY == 'on' }}
     steps:
@@ -86,9 +87,10 @@ jobs:
       - name: Live == this build
         if: env.PROD == 'true'
         run: |
-          # a room answers 200 with the app shell, a missing asset 404
-          answers() { code=$(curl -s -o /dev/null -w '%{http_code}' "$ORIGIN$1"); [ "$code" = "$2" ] || { echo "FAIL $ORIGIN$1 answers $code, want $2"; return 1; }; }
-          for i in 1 2 3 4 5 6; do node .github/deploy/live-check.mjs "$OUT" "$ORIGIN" && answers /opent1 200 && answers /missing-asset.png 404 && exit 0; echo "try $i: live is not this build yet; waiting 20 s"; sleep 20; done; exit 1
+          # on both hosts: a room (any single segment) answers 200 with the app shell, a missing asset
+          # and a path that is no room 404 (the path the agent-board surface probe asks)
+          answers() { for o in "$ORIGIN" "$ORIGIN_OLD"; do code=$(curl -s -o /dev/null -w '%{http_code}' "$o$1"); [ "$code" = "$2" ] || { echo "FAIL $o$1 answers $code, want $2"; return 1; }; done; }
+          for i in 1 2 3 4 5 6; do node .github/deploy/live-check.mjs "$OUT" "$ORIGIN" && answers /opent1 200 && answers /missing-asset.png 404 && answers /__dawn-surface-probe-404/none 404 && exit 0; echo "try $i: live is not this build yet; waiting 20 s"; sleep 20; done; exit 1
       - name: Roll production back
         if: failure() && env.PROD == 'true' && env.PREV_ID != ''
         run: |

@@ -25,7 +25,7 @@ test("rooms and private pages answer 200 with the app shell", async () => {
 
 test("missing assets and paths that are no room stay 404", async () => {
   for (const p of ["/missing.png", "/app.js", "/.env", "/wp-login.php", "/%2Eenv", "/_next/static/gone.js",
-    "/u", "/u/gone.png", "/api", "/api/gone", "/some/deep/path"]) {
+    "/u", "/u/gone.png", "/api", "/api/gone", "/some/deep/path", "/__dawn-surface-probe-404/none"]) {
     assert.equal((await ask(p)).status, 404, p);
   }
   assert.equal((await ask("/opent1", { method: "POST" })).status, 404);
@@ -42,4 +42,13 @@ test("_routes.json sends rooms to the Function and keeps build files off it", ()
   const runs = (p) => hit(include, p) && !hit(exclude, p);
   for (const p of ["/opent1", "/u/hector", "/api/verify-tip"]) assert.equal(runs(p), true, p);
   for (const p of ["/_next/static/chunks/main.js", "/og.png"]) assert.equal(runs(p), false, p);
+});
+
+test("the deploy asks the live site for a room, a missing asset and an unknown path", () => {
+  const yml = readFileSync(new URL("../.github/workflows/deploy.yml", import.meta.url), "utf8");
+  const gate = yml.split("\n").find((l) => l.includes("live-check.mjs") && l.includes("exit 0"));
+  for (const c of ["/opent1 200", "/missing-asset.png 404", "/__dawn-surface-probe-404/none 404"]) {
+    assert.ok(gate.includes(`&& answers ${c} &&`), c);
+  }
+  assert.match(yml, /for o in "\$ORIGIN" "\$ORIGIN_OLD"/);
 });
