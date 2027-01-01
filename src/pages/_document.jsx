@@ -7,6 +7,9 @@ export default class Document extends NextDocument {
       <Html lang='en'>
         <Head>
           <meta name="theme-color" content="#000000" />
+          {/* Dawn Lang: OpenQ is English only, and still passes the visitor's language on */}
+          {/* eslint-disable-next-line @next/next/no-sync-scripts -- it has to run before the app reads its language */}
+          <script src="https://dawnstudio.app/lib/dawn-lang/v1/dawn-lang.js" data-langs="en" />
           <link rel="manifest" href="/site.webmanifest" />
           <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
                 {/* Dawn Analytics (PostHog) — standard: dawn-game-analytics-standard.md */}
