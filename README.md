@@ -101,6 +101,7 @@ npm run dev
 npm run build
 python3 test/serve-static.py 8977 out &
 python3 test/host-controls.py http://localhost:8977
+python3 test/room-interactions.py http://localhost:8977   # 投票、回覆、poll、隱藏、已回答、靜音，人人可見
 python3 test/hydration.py http://localhost:8977   # 首次載入無 React error，不論訪客時鐘屬何年
 ```
 

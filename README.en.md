@@ -258,14 +258,15 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
-Browser test (also a gate in `deploy.yml`): opening a queue makes you its host
-at once, with no reload. It needs Playwright for Python; on localhost it blocks
+Browser tests (also gates in `deploy.yml`): opening a queue makes you its host
+at once, with no reload. They need Playwright for Python; on localhost they block
 the relay, so nothing is written to the live graph.
 
 ```bash
 npm run build
 python3 test/serve-static.py 8977 out &
 python3 test/host-controls.py http://localhost:8977
+python3 test/room-interactions.py http://localhost:8977   # votes, replies, polls, hide, answered and mute show for everyone
 python3 test/hydration.py http://localhost:8977   # no React error at first load, whatever year the visitor's clock says
 ```
 

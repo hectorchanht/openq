@@ -25,14 +25,13 @@ Exit code 0 = contract holds; 1 = broken (missing controls printed).
 """
 import re
 import sys
-import time
 import uuid
 from urllib.parse import urlparse
 
 from playwright.sync_api import TimeoutError as PWTimeout
 from playwright.sync_api import expect, sync_playwright
 
-from room_page import open_and_ask
+from room_page import ask, join, open_and_ask, question
 
 BASE = (sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8977").rstrip("/")
 LOCAL = urlparse(BASE).hostname in ("localhost", "127.0.0.1")
@@ -40,45 +39,15 @@ ROOM = f"pwhost{uuid.uuid4().hex[:12]}"
 QUESTION = "PW host controls question"
 
 
-def join(browser, sockets, path, hours_later=0):
-    """A new person: own storage, and a relay that is only this process."""
-    context = browser.new_context(viewport={"width": 390, "height": 844})
-    context.route(lambda url: not url.startswith(BASE), lambda route: route.abort())
-
-    def relay(ws):
-        sockets.append(ws)
-        ws.on_message(lambda m: [other.send(m) for other in sockets if other is not ws])
-        ws.on_close(lambda *_: sockets.remove(ws))
-
-    context.route_web_socket("**/*", relay)
-    page = context.new_page()
-    if hours_later:
-        page.clock.set_system_time(time.time() * 1000 + hours_later * 3600_000)
-    page.set_default_timeout(20000)
-    page.goto(f"{BASE}/{path}", wait_until="load", timeout=60000)
-    return page
-
-
-def ask(page, text):
-    composer = page.get_by_placeholder("Ask a question")
-    composer.fill(text)
-    composer.press("Enter")
-    expect(composer).to_have_value("")
-
-
-def question(page, text):
-    return page.locator('[id^="q-"]').filter(has_text=text)
-
-
 def host_and_audience(browser):
     expect.set_options(timeout=20000)
     room, sockets = f"pwduo{uuid.uuid4().hex[:12]}", []
-    host = join(browser, sockets, room)
+    host = join(browser, sockets, f"{BASE}/{room}")
     host.get_by_role("button", name="Open queue").click()
     tools = host.get_by_role("button", name=re.compile("Host tools"))
     tools.wait_for(state="visible")
 
-    guest = join(browser, sockets, room)
+    guest = join(browser, sockets, f"{BASE}/{room}")
     ask(guest, "PW first")
     expect(question(host, "PW first")).to_be_visible()
     expect(guest.get_by_role("button", name="Have a host key?")).to_be_visible()
@@ -108,7 +77,7 @@ def host_and_audience(browser):
 
     question(host, "PW first").get_by_label("spotlight question").click()
     expect(guest.get_by_text(re.compile("NOW DISCUSSING"))).to_be_visible()
-    screen = join(browser, sockets, f"{room}?present=1")
+    screen = join(browser, sockets, f"{BASE}/{room}?present=1")
     expect(screen.get_by_text("PW first", exact=True)).to_be_visible()
     print("ok   spotlight reaches the audience and the present screen")
 
@@ -122,7 +91,7 @@ def host_and_audience(browser):
     composer.fill("")
     print("ok   slow mode holds back a second question and keeps its text")
 
-    late = join(browser, sockets, room, hours_later=25)
+    late = join(browser, sockets, f"{BASE}/{room}", hours_later=25)
     expect(late.get_by_text(re.compile("Queue expired"))).to_be_visible()
     expect(late.get_by_placeholder("Queue expired")).to_be_disabled()
     expect(question(late, "PW first")).to_be_visible()

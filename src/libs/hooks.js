@@ -3,6 +3,7 @@ import { useAtom } from 'jotai';
 import gun from './gun';
 import { playBeep } from './helpers';
 import { hostKeyBumpAtom } from './jotaiAtoms';
+import { liveTree } from './liveTree';
 
 export const useFocus = () => {
   const htmlElRef = React.useRef(null)
@@ -103,17 +104,8 @@ const getStoredHostId = (thread) => {
   return window.localStorage.getItem(`rg_host_${thread}`);
 };
 
-// Sub-nodes of meta arrive with a '_' key; strip it into a plain map.
-const parseMutedAuthors = (d) => {
-  const out = {};
-  const m = d && d.mutedAuthors;
-  if (m && typeof m === 'object') {
-    Object.entries(m).forEach(([k, v]) => {
-      if (k !== '_' && v) out[k] = 1;
-    });
-  }
-  return out;
-};
+const parseMutedAuthors = (d) =>
+  Object.fromEntries(Object.entries(d.mutedAuthors || {}).filter(([, v]) => v).map(([k]) => [k, 1]));
 
 // Subscribes to t/<thread>/meta. The first visitor to a thread with no meta
 // becomes host by creating it (see createThread).
@@ -143,10 +135,9 @@ export const useThreadMeta = (thread) => {
     if (!thread) return;
     const g = setTimeout(() => setGrace(true), 1500); // let network data arrive first
     const fallback = setTimeout(() => setLoaded(true), 4000); // .on may never fire for empty nodes
-    const node = gun.get(`t/${thread}/meta`);
-    node.on((d) => {
+    const stop = liveTree(`t/${thread}/meta`, (d) => {
       setLoaded(true);
-      setMeta(d && d.hostId
+      setMeta(d.hostId
         ? {
             hostId: d.hostId,
             createdAt: d.createdAt || 0,
@@ -165,7 +156,7 @@ export const useThreadMeta = (thread) => {
           }
         : null);
     });
-    return () => { clearTimeout(g); clearTimeout(fallback); node.off(); };
+    return () => { clearTimeout(g); clearTimeout(fallback); stop(); };
   }, [thread]);
 
   const isHost = !!meta && !!hostId && meta.hostId === hostId;
@@ -258,18 +249,26 @@ export const usePosts = (thread, alias) => {
   return posts;
 };
 
-// Vote tallies at t/<thread>/v/<postKey> = {voterId: 1}.
-export const useVotes = (thread) => {
-  const [votes, setVotes] = React.useState({});
+// The t/<thread>/<kind>/<postKey> node of every live question, by postKey.
+// Votes and status are written by full path, so t/<thread>/<kind> itself holds
+// no link to them: the keys come from the questions.
+export const liveQuestionNodes = (thread, kind, onChange) =>
+  liveTree(`t/${thread}`, onChange, {
+    link: (key, text) => (SKIP_KEYS.has(key) || text == null ? undefined : `t/${thread}/${kind}/${key}`),
+  });
+
+const useQuestionNodes = (thread, kind) => {
+  const [nodes, setNodes] = React.useState({});
   React.useEffect(() => {
-    setVotes({});
+    setNodes({});
     if (!thread) return;
-    const vnode = gun.get(`t/${thread}/v`);
-    vnode.on((d) => setVotes(d || {}));
-    return () => vnode.off();
-  }, [thread]);
-  return votes;
+    return liveQuestionNodes(thread, kind, setNodes);
+  }, [thread, kind]);
+  return nodes;
 };
+
+// Vote tallies at t/<thread>/v/<postKey> = {voterId: 1}.
+export const useVotes = (thread) => useQuestionNodes(thread, 'v');
 
 export const countKeys = (o) => {
   if (!o || typeof o !== 'object') return 0;
@@ -277,17 +276,7 @@ export const countKeys = (o) => {
 };
 
 // Per-post status at t/<thread>/st/<postKey> = {answered, hidden, flags: {voterId: 1}}.
-export const usePostStatus = (thread) => {
-  const [status, setStatus] = React.useState({});
-  React.useEffect(() => {
-    setStatus({});
-    if (!thread) return;
-    const snode = gun.get(`t/${thread}/st`);
-    snode.on((d) => setStatus(d || {}));
-    return () => snode.off();
-  }, [thread]);
-  return status;
-};
+export const usePostStatus = (thread) => useQuestionNodes(thread, 'st');
 
 // Author ids at t/<thread>/a/<postKey> = voterId (additive; old posts lack it).
 export const useAuthors = (thread) => {
@@ -448,29 +437,24 @@ export const useReplies = (thread) => {
   React.useEffect(() => {
     setReplies({});
     if (!thread) return;
-    const node = gun.get(`t/${thread}/r`);
-    node.on((d) => {
+    return liveTree(`t/${thread}/r`, (d) => {
       const out = {};
-      if (d) {
-        Object.entries(d).forEach(([pk, rv]) => {
-          if (pk === '_' || !rv || typeof rv !== 'object') return;
-          const list = Object.entries(rv)
-            .map(([rk, v]) => {
-              if (rk === '_') return null;
-              if (typeof v === 'string') return { key: rk, text: v, by: null }; // legacy: host
-              if (v && typeof v === 'object' && typeof v.text === 'string') {
-                return { key: rk, text: v.text, by: v.by || null };
-              }
-              return null;
-            })
-            .filter(Boolean)
-            .sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
-          if (list.length) out[pk] = list;
-        });
-      }
+      Object.entries(d).forEach(([pk, rv]) => {
+        if (!rv || typeof rv !== 'object') return;
+        const list = Object.entries(rv)
+          .map(([rk, v]) => {
+            if (typeof v === 'string') return { key: rk, text: v, by: null }; // legacy: host
+            if (v && typeof v === 'object' && typeof v.text === 'string') {
+              return { key: rk, text: v.text, by: v.by || null };
+            }
+            return null;
+          })
+          .filter(Boolean)
+          .sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
+        if (list.length) out[pk] = list;
+      });
       setReplies(out);
     });
-    return () => node.off();
   }, [thread]);
   return replies;
 };
@@ -535,83 +519,44 @@ export const deletePoll = (thread, pollId) => {
 const parsePollOptions = (o) => {
   if (!o || typeof o !== 'object') return [];
   return Object.entries(o)
-    .filter(([k]) => k !== '_')
     .sort((a, b) => Number(a[0]) - Number(b[0]))
     .map(([, v]) => String(v ?? ''));
 };
 
-// Subscribes to poll defs + each poll's votes node.
+// Subscribes to the polls with their options and votes.
 // Returns [{id, q, options[], by, createdAt, closed, counts[], total, myVote}].
 export const usePolls = (thread) => {
-  const [defs, setDefs] = React.useState({});
-  const [votes, setVotes] = React.useState({});
+  const [polls, setPolls] = React.useState({});
 
   React.useEffect(() => {
-    setDefs({});
+    setPolls({});
     if (!thread) return;
-    const node = gun.get(`t/${thread}/polls`);
-    node.on((d) => {
-      const out = {};
-      if (d) {
-        Object.entries(d).forEach(([k, v]) => {
-          if (k === '_' || !v) return;
-          out[k] = {
-            id: k,
-            q: v.q || '',
-            options: parsePollOptions(v.options),
-            by: v.by || null,
-            createdAt: v.createdAt || 0,
-            closed: !!v.closed,
-          };
-        });
-      }
-      setDefs(out);
-    });
-    return () => node.off();
+    return liveTree(`t/${thread}/polls`, setPolls);
   }, [thread]);
 
-  const pollIds = Object.keys(defs).sort().join(',');
-  React.useEffect(() => {
-    setVotes({});
-    if (!thread || !pollIds) return;
-    const unsubs = pollIds.split(',').map((id) => {
-      const node = gun.get(`t/${thread}/polls`).get(id).get('votes');
-      node.on((d) => {
-        const out = {};
-        if (d) {
-          Object.entries(d).forEach(([k, v]) => {
-            if (k === '_' || v == null) return;
-            const n = Number(v);
-            if (Number.isFinite(n)) out[k] = n;
-          });
-        }
-        setVotes((prev) => ({ ...prev, [id]: out }));
-      });
-      return () => node.off();
-    });
-    return () => unsubs.forEach((u) => u());
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [thread, pollIds]);
-
   const mine = getVoterId();
-  return React.useMemo(() => {
-    const list = Object.values(defs)
-      .map((p) => {
-        const vm = votes[p.id] || {};
-        const counts = p.options.map((_, i) =>
-          Object.values(vm).filter((v) => v === i).length
-        );
+  return React.useMemo(
+    () => Object.entries(polls)
+      .filter(([, p]) => p && typeof p === 'object' && p.q) // a deleted poll is null
+      .map(([id, p]) => {
+        const options = parsePollOptions(p.options);
+        const votes = p.votes || {};
+        const counts = options.map((_, i) => Object.values(votes).filter((v) => v === i).length);
         return {
-          ...p,
+          id,
+          q: p.q,
+          options,
+          by: p.by || null,
+          createdAt: p.createdAt || 0,
+          closed: !!p.closed,
           counts,
           total: counts.reduce((a, b) => a + b, 0),
-          myVote: vm[mine],
+          myVote: votes[mine],
         };
       })
-      .sort((a, b) => b.createdAt - a.createdAt);
-    return list;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [defs, votes]);
+      .sort((a, b) => b.createdAt - a.createdAt),
+    [polls, mine]
+  );
 };
 
 // Follow a question: localStorage-backed set of post keys per room. The

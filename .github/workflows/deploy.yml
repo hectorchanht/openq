@@ -59,6 +59,7 @@ jobs:
           curl -fsS --retry 10 --retry-connrefused --retry-delay 1 -o /dev/null http://localhost:8977/
           "$RUNNER_TEMP/pw/bin/python" test/hydration.py http://localhost:8977
           "$RUNNER_TEMP/pw/bin/python" test/host-controls.py http://localhost:8977
+          "$RUNNER_TEMP/pw/bin/python" test/room-interactions.py http://localhost:8977
       - name: Live-check seam test
         run: node --test .github/deploy/live-check.test.mjs
       - name: Credentials present
