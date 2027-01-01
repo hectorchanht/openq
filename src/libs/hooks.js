@@ -559,6 +559,32 @@ export const usePolls = (thread) => {
   );
 };
 
+// The followed questions whose answer this browser has already announced, per
+// room. Status loads again on every visit; without this an old answer would
+// notify each time.
+export const announcedAnswers = (thread) => {
+  const name = `rg_announced_${thread}`;
+  const read = () => {
+    try {
+      const keys = JSON.parse(window.localStorage.getItem(name));
+      return Array.isArray(keys) ? keys : [];
+    } catch {
+      return [];
+    }
+  };
+  return {
+    has: (key) => read().includes(key),
+    set: (key, announced) => {
+      const rest = read().filter((k) => k !== key);
+      try {
+        window.localStorage.setItem(name, JSON.stringify(announced ? [...rest, key] : rest));
+      } catch {
+        /* storage blocked or full: it may notify again on the next visit */
+      }
+    },
+  };
+};
+
 // Follow a question: localStorage-backed set of post keys per room. The
 // PostList watches followed questions and pings when one gets answered.
 export const useFollowedQuestions = (thread) => {

@@ -10,7 +10,7 @@ import React from "react";
 import gun from "../libs/gun";
 import { avatarFor, pseudonym, timeAgo, uniqueKey } from "../libs/helpers";
 import {
-  addReply, countKeys, deleteReply, getVoterId, mergeInto, unmerge,
+  addReply, announcedAnswers, countKeys, deleteReply, getVoterId, mergeInto, unmerge,
   useAuthors, useFollowedQuestions, usePosts, usePostStatus, useReplies, useThreadMeta, useVotes,
 } from "../libs/hooks";
 import { aliasAtom, authorFilterAtom, densityAtom, myOnlyAtom, searchAtom, sortModeAtom, statusFilterAtom, threadIdAtom } from "../libs/jotaiAtoms";
@@ -574,22 +574,21 @@ const PostList = () => {
   // Follow a question — ping when a followed question gets answered.
   const [density] = useAtom(densityAtom);
   const { followed, toggleFollow, isFollowed, pruneFollows } = useFollowedQuestions(thread);
-  const answeredRef = React.useRef({});
-  // prime answered state on room switch so old answers don't re-notify on
-  // load; also drop follows whose questions are gone.
+  // drop follows whose questions are gone
   React.useEffect(() => {
-    const m = {};
-    posts.forEach((p) => { m[p.key] = !!((status[p.key] || {}).answered); });
-    answeredRef.current = m;
     pruneFollows(posts.map((p) => p.key));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [thread]);
 
   React.useEffect(() => {
     if (!thread) return;
+    const announced = announcedAnswers(thread);
     followed.forEach((key) => {
-      const answered = !!((status[key] || {}).answered);
-      if (answered && !answeredRef.current[key]) {
+      const answered = status[key]?.answered;
+      if (answered === undefined) return; // not loaded, or never marked
+      if (!answered && announced.has(key)) announced.set(key, false); // reopened
+      if (answered && !announced.has(key)) {
+        announced.set(key, true);
         const q = posts.find((p) => p.key === key);
         const text = q ? String(q.text) : 'A question you follow';
         toast({
@@ -608,7 +607,6 @@ const PostList = () => {
           /* notifications blocked — the toast still shows */
         }
       }
-      answeredRef.current[key] = answered;
     });
   }, [status, followed, thread, posts, toast]);
 
@@ -956,7 +954,10 @@ const PostList = () => {
             onOpenManageMerged={() => setMergeDlg({ mode: 'manage', manageKey: p.key })}
             onUnmerge={handleUnmerge}
             followed={isFollowed(p.key)}
-            onToggleFollow={() => toggleFollow(p.key)}
+            onToggleFollow={() => {
+              if (p.answered) announcedAnswers(thread).set(p.key, true); // they can see it is
+              toggleFollow(p.key);
+            }}
             density={density}
             highlighted={!!highlightKey && p.key === highlightKey}
             onShare={() => sharePost(p.key)}

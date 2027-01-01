@@ -26,7 +26,7 @@ def join(browser, sockets, url, hours_later=0):
     def relay(ws):
         sockets.append(ws)
         ws.on_message(lambda m: [other.send(m) for other in sockets if other is not ws])
-        ws.on_close(lambda *_: sockets.remove(ws))
+        ws.on_close(lambda *_: ws in sockets and sockets.remove(ws))  # a reload closes it twice
 
     context.route_web_socket("**/*", relay)
     page = context.new_page()

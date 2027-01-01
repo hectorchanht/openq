@@ -7,7 +7,8 @@ action must be visible afterwards, and still be there after a reload.
 
 Then between people: a visitor's upvote, reply and poll vote reach the host,
 someone who joins later sees them too, and muting the visitor hides their
-question from everyone but the host.
+question from everyone but the host. A followed question's answer notifies
+once, not on every visit.
 
 The relay is this script passing messages between the pages (or a blocked
 socket) and every other outside request is blocked, so nothing leaves the
@@ -147,7 +148,18 @@ with sync_playwright() as pw:
         expect(question(late, "PW from guest")).to_have_count(0, timeout=WAIT)
         expect(question(host, "PW from guest")).to_be_visible(timeout=WAIT)
 
-    check("votes, replies, polls and mutes reach other people", between_people)
+        told = guest.get_by_text("Your followed question was answered")
+        on_guest.get_by_label("follow this question").click()
+        question(host, "PW from host").get_by_label("toggle answered").click()
+        expect(told.first).to_be_visible(timeout=WAIT)
+        guest.reload(wait_until="load")
+        guest.get_by_role("button", name=re.compile(r"\bAll$")).click()
+        expect(on_guest.get_by_text("answered", exact=True)).to_be_visible(timeout=WAIT)
+        guest.wait_for_timeout(1000)
+        # not expect(): it would wait until the notice fades by itself
+        assert told.count() == 0, "an answer already announced notifies again after a reload"
+
+    check("votes, replies, polls, mutes and answers reach other people", between_people)
     browser.close()
 
 sys.exit(1 if failed else 0)
