@@ -55,14 +55,6 @@ export const STORAGE_KEY = "dawn_sponsored_hidden";
 
 const hasUrl = (entry) => Boolean(entry && entry.url);
 
-export const hasTipJarLink = () => hasUrl(SPONSORED_LINKS.tipJar);
-export const hasWiseLink = () => hasUrl(SPONSORED_LINKS.wise);
-export const hasCoinbaseLink = () => hasUrl(SPONSORED_LINKS.coinbase);
-export const hasBinanceLink = () => hasUrl(SPONSORED_LINKS.binance);
-export const hasAiraloLink = () => hasUrl(SPONSORED_LINKS.airalo);
-export const hasKoinlyLink = () => hasUrl(SPONSORED_LINKS.koinly);
-export const hasAirwallexLink = () => hasUrl(SPONSORED_LINKS.airwallex);
-
 // Ordered list of referral pills with real urls (tip jar is rendered first,
 // separately, because it is Hector's own product, not a referral).
 const REFERRAL_ORDER = ["wise", "coinbase", "binance", "airalo", "koinly", "airwallex"];

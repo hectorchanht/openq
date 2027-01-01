@@ -708,8 +708,6 @@ const PostList = () => {
     unmerge(thread, sourceKey);
   };
 
-  const flagCountFor = (key) => countKeys(status[key]?.flags);
-
   // pinned first → sort mode → newest first
   // (post keys start with a ms timestamp, so key desc ≈ newest first)
   // Merged sources are hidden from the list (votes roll up into the root).
