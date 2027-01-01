@@ -101,6 +101,7 @@ npm run dev
 npm run build
 python3 test/serve-static.py 8977 out &
 python3 test/host-controls.py http://localhost:8977
+python3 test/hydration.py http://localhost:8977   # 首次載入無 React error，不論訪客時鐘屬何年
 ```
 
 ## 設定

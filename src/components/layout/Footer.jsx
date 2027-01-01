@@ -162,7 +162,7 @@ const Footer = () => {
       <Divider opacity={0.1} mb={3} />
       <Flex alignItems="center" justifyContent="space-between" flexWrap="wrap" gap={2}>
         <Text fontSize="xs" opacity={0.5}>
-          © {new Date().getFullYear()} OpenQ · Questions sync through the Gun relay — no accounts, no tracking.
+          © {process.env.BUILD_YEAR} OpenQ · Questions sync through the Gun relay — no accounts, no tracking.
         </Text>
         {/* Relay status: silent when healthy (the green "connected" was always
             on — pure noise). Only the failure state renders. */}

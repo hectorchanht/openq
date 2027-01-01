@@ -49,7 +49,7 @@ jobs:
           npm run test:relay
           npm run test:icons
       - run: npm run build
-      - name: Host controls browser test (gate)
+      - name: Browser tests (gate)
         run: |
           python3 -m venv "$RUNNER_TEMP/pw"
           "$RUNNER_TEMP/pw/bin/pip" install -q playwright==1.66.1
@@ -57,6 +57,7 @@ jobs:
           python3 test/serve-static.py 8977 "$OUT" & server=$!
           trap 'kill $server' EXIT
           curl -fsS --retry 10 --retry-connrefused --retry-delay 1 -o /dev/null http://localhost:8977/
+          "$RUNNER_TEMP/pw/bin/python" test/hydration.py http://localhost:8977
           "$RUNNER_TEMP/pw/bin/python" test/host-controls.py http://localhost:8977
       - name: Live-check seam test
         run: node --test .github/deploy/live-check.test.mjs
