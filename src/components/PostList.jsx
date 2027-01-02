@@ -1,7 +1,6 @@
 import { BellIcon, ChatIcon, CheckIcon, CloseIcon, DeleteIcon, LinkIcon, StarIcon, TriangleUpIcon, ViewIcon, WarningIcon } from "@chakra-ui/icons";
 import {
   Avatar,
-  Badge,
   Box,
   Collapse,
   HStack,
@@ -10,7 +9,7 @@ import {
   Tooltip,
   VStack,
 } from "@chakra-ui/react";
-import { Button, Field, Search } from "@dawn-studio/components/react";
+import { Badge, Button, Field, Search } from "@dawn-studio/components/react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useAtom } from "jotai";
 import React from "react";
@@ -136,38 +135,31 @@ const QuestionCard = ({
                 </Text>
               </Tooltip>
             )}
-            {isMine && <Badge colorScheme="cyan">you</Badge>}
-            {mutedAuthor && isHost && <Badge colorScheme="red">muted author</Badge>}
+            {isMine && <Badge tone="info">you</Badge>}
+            {mutedAuthor && isHost && <Badge tone="error">muted author</Badge>}
             <Text opacity={0.6}>{timeAgo(Number(String(post.key).split('-')[0]))}</Text>
             {answered && (
-              <Badge colorScheme="green" display="flex" alignItems="center" gap={1}>
-                <CheckIcon boxSize={2.5} /> answered
-              </Badge>
+              <Badge tone="success">answered</Badge>
             )}
             {pinned && (
-              <Badge colorScheme="yellow" display="flex" alignItems="center" gap={1}>
+              <Badge style={{ '--dc-tone': 'var(--dc-warning)' }}>
                 <StarIcon boxSize={2.5} /> pinned
               </Badge>
             )}
             {spotlighted && (
-              <Badge colorScheme="purple">🎙 now discussing</Badge>
+              <Badge tone="accent">now discussing</Badge>
             )}
             {hidden && (
-              <Badge colorScheme="red">hidden{flagCount >= FLAG_THRESHOLD ? ` · ${flagCount} flags` : ''}</Badge>
+              <Badge tone="error">hidden{flagCount >= FLAG_THRESHOLD ? ` · ${flagCount} flags` : ''}</Badge>
             )}
             {orphanedMerge && isHost && (
-              <Badge colorScheme="orange">⚠ merged into a deleted question</Badge>
+              <Badge tone="warning">merged into a deleted question</Badge>
             )}
             {mergedCount > 0 && isHost && (
               <Tooltip label="This question includes votes from merged duplicates — click to manage">
-                <Badge
-                  as="button"
-                  colorScheme="teal"
-                  cursor="pointer"
-                  onClick={onOpenManageMerged}
-                >
+                <Button variant="outline" size="sm" onClick={onOpenManageMerged}>
                   🔀 +{mergedCount} merged
-                </Badge>
+                </Button>
               </Tooltip>
             )}
             {/* Deep-link share — copies /<room>#q-<key> (see libs/url) */}
@@ -231,7 +223,7 @@ const QuestionCard = ({
                     return (
                       <HStack key={r.key} align="start" spacing={2}>
                         {isHostReply ? (
-                          <Badge colorScheme="purple" mt={1} flexShrink={0} fontSize="2xs">HOST</Badge>
+                          <Badge tone="accent" style={{ flexShrink: 0 }}>HOST</Badge>
                         ) : (
                           <Avatar
                             size="2xs"

@@ -1,14 +1,6 @@
 import { CheckIcon, CloseIcon, DeleteIcon, LockIcon } from "@chakra-ui/icons";
-import {
-  Badge,
-  Box,
-  Collapse,
-  HStack,
-  Text,
-  Tooltip,
-  VStack,
-} from "@chakra-ui/react";
-import { Button, Field } from "@dawn-studio/components/react";
+import { Box, Collapse, HStack, Text, Tooltip, VStack } from "@chakra-ui/react";
+import { Badge, Button, Field } from "@dawn-studio/components/react";
 import { motion } from "framer-motion";
 import { useAtom } from "jotai";
 import React from "react";
@@ -142,13 +134,13 @@ const PollCard = ({ thread, poll, isHost, readOnly }) => {
   return (
     <Box layerStyle="glass" p={3} borderColor={poll.closed ? undefined : 'purple.400'} borderWidth={poll.closed ? '1px' : '2px'}>
       <HStack spacing={2} flexWrap="wrap" fontSize="xs" mb={2}>
-        <Badge colorScheme="purple" display="flex" alignItems="center" gap={1}>📊 poll</Badge>
+        <Badge>📊 poll</Badge>
         {poll.closed ? (
-          <Badge colorScheme="gray" display="flex" alignItems="center" gap={1}>
+          <Badge>
             <LockIcon boxSize={2.5} /> closed
           </Badge>
         ) : (
-          <Badge colorScheme="green">live</Badge>
+          <Badge tone="success">live</Badge>
         )}
         <Text opacity={0.6}>{timeAgo(poll.createdAt)}</Text>
         <Text opacity={0.6}>· {poll.total} vote{poll.total !== 1 ? 's' : ''}</Text>

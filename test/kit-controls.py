@@ -15,7 +15,7 @@ runs against localhost only.
 
     npm run build
     python3 test/serve-static.py 8977 out &
-    python3 test/kit-controls.py http://localhost:8977
+    python3 test/kit-controls.py http://localhost:8977 [control ...]
 
 Needs `pip install playwright` + `playwright install chromium`.
 Exit code 0 = contract holds; 1 = broken (each failed check printed).
@@ -33,6 +33,7 @@ from room_page import ask, join, question
 BASE = (sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8977").rstrip("/")
 if urlparse(BASE).hostname not in ("localhost", "127.0.0.1"):
     sys.exit("localhost only: this test never writes to the live graph")
+ONLY = sys.argv[2:]  # names from CONTROLS, for a quick run of one; the gate runs all
 WAIT = 4000
 SURFACE = {"dark": "#14141f", "light": "#f7fafc"}  # src/styles/kit.css
 INSIDE = "() => !!document.activeElement.closest('dialog[open]')"
@@ -46,6 +47,8 @@ failed = []
 
 
 def check(name, action):
+    if ONLY and name.split(": ")[1] not in ONLY:
+        return
     try:
         action()
         print(f"ok   {name}", flush=True)
@@ -222,8 +225,25 @@ def selects(page, theme):
     fields(page, ["Open for"])
 
 
+def badges(page, theme):
+    """A status reads without its colour (it has a shape) and stays 13px in small print."""
+    page.get_by_role("button", name="📋 All").click()
+    card = question(page, "PW second")
+    card.get_by_label("toggle answered").click()
+    badge = card.locator(".dc-badge", has_text="answered")
+    expect(badge).to_be_visible()
+    look = badge.evaluate("(el) => [getComputedStyle(el, '::before').clipPath, parseFloat(getComputedStyle(el).fontSize)]")
+    assert look[0].startswith("circle") and look[1] >= 13, f"shape and size: {look}"
+    card.get_by_label("toggle hidden").click()
+    hidden = card.locator(".dc-badge", has_text="hidden").evaluate("(el) => getComputedStyle(el, '::before').clipPath")
+    assert hidden.startswith("polygon"), f"hidden looks like answered: {hidden}"
+    nothing_hangs_out(page)
+    card.get_by_label("toggle hidden").click()
+    card.get_by_label("toggle answered").click()
+
+
 expect.set_options(timeout=10000)
-CONTROLS = [buttons, icon_buttons, inputs, textareas, selects]
+CONTROLS = [buttons, icon_buttons, inputs, textareas, selects, badges]
 
 
 def run_theme(browser, theme):
@@ -290,7 +310,9 @@ def run_theme(browser, theme):
     check(f"{theme}: the switch saves, and follows a changed accent", switch)
 
     page.set_default_timeout(10000)
-    for control in CONTROLS:
+    if ONLY:
+        page.wait_for_timeout(1500)  # Gun writes the questions to this browser a moment later
+    for control in [c for c in CONTROLS if not ONLY or c.__name__ in ONLY]:
         page.goto(room, wait_until="load")
         page.get_by_role("button", name=re.compile("Host tools")).click(timeout=20000)
         check(f"{theme}: {control.__name__}", lambda: control(page, theme))

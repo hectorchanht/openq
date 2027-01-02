@@ -1,6 +1,6 @@
 import { CheckIcon, CloseIcon, DeleteIcon, EditIcon } from "@chakra-ui/icons";
-import { Badge, Box, HStack, Text, useDisclosure, VStack } from "@chakra-ui/react";
-import { Button, Field } from "@dawn-studio/components/react";
+import { Box, HStack, Text, useDisclosure, VStack } from "@chakra-ui/react";
+import { Badge, Button, Field } from "@dawn-studio/components/react";
 import { useAtom } from "jotai";
 import { useRouter } from "next/router";
 import React from "react";
@@ -30,7 +30,7 @@ const HeapItem = ({ item, onPromote, onUpdate, onDelete }) => {
   return (
     <Box layerStyle="glass" borderRadius="xl" p={3} w="100%" minW={0}>
       <HStack spacing={2} mb={2} flexWrap="wrap">
-        <Badge colorScheme="purple" borderRadius="full" px={2} flexShrink={0}>
+        <Badge style={{ maxWidth: '100%', overflowWrap: 'anywhere' }}>
           {item.room === 'lobby' ? '🏠 lobby' : `🏠 ${item.room}`}
         </Badge>
         <Text fontSize="xs" opacity={0.55} flexShrink={0}>
@@ -176,20 +176,7 @@ const ThoughtHeapButton = () => {
           Heap
         </Button>
         {items.length > 0 && (
-          <Badge
-            position="absolute"
-            top="-4px"
-            right="-4px"
-            colorScheme="purple"
-            borderRadius="full"
-            fontSize="10px"
-            minW="18px"
-            h="18px"
-            display="flex"
-            alignItems="center"
-            justifyContent="center"
-            pointerEvents="none"
-          >
+          <Badge className="oq-count">
             {items.length > 99 ? '99+' : items.length}
           </Badge>
         )}

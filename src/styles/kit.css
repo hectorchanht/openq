@@ -22,6 +22,7 @@
 }
 :root {
   --dc-sheet-height: 85dvh; /* the Thought Heap holds a list */
+  --dc-font-scale: 1; /* kit text keeps its size inside small print */
 }
 /* The page behind an open dialog stays where it is. */
 html:has(dialog:modal) {
@@ -55,4 +56,15 @@ dialog > .dc-toaster {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+/* How many thoughts are parked, on the corner of the Heap button. */
+.oq-count.dc-badge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-height: 20px;
+  padding: 0 6px;
+  background: var(--dc-accent);
+  color: var(--dc-on-accent);
+  pointer-events: none;
 }

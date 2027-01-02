@@ -1,4 +1,5 @@
-import { Badge, Box, HStack, Progress, Text, VStack } from "@chakra-ui/react";
+import { Box, HStack, Progress, Text, VStack } from "@chakra-ui/react";
+import { Badge } from "@dawn-studio/components/react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useAtom } from "jotai";
 import React from "react";
@@ -81,12 +82,12 @@ const PresentView = () => {
                 {String(q.text)}
               </Text>
               <HStack spacing={3} opacity={0.8}>
-                <Badge fontSize="md" px={3} py={1} borderRadius="full" colorScheme="cyan">
+                <Badge tone="accent" style={{ fontSize: '1.25rem', padding: '4px 14px' }}>
                   ▲ {countKeys(votes[q.key])}
                 </Badge>
                 {answered && (
-                  <Badge fontSize="md" px={3} py={1} borderRadius="full" colorScheme="green">
-                    ✓ answered
+                  <Badge tone="success" style={{ fontSize: '1.25rem', padding: '4px 14px' }}>
+                    answered
                   </Badge>
                 )}
               </HStack>

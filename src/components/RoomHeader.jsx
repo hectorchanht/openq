@@ -1,7 +1,6 @@
 import { BellIcon, DownloadIcon, EditIcon, ExternalLinkIcon } from "@chakra-ui/icons";
 import {
   Avatar,
-  Badge,
   Box,
   Collapse,
   HStack,
@@ -10,7 +9,7 @@ import {
   Tooltip,
   VStack,
 } from "@chakra-ui/react";
-import { Button, Field, Search } from "@dawn-studio/components/react";
+import { Badge, Button, Field, Search } from "@dawn-studio/components/react";
 import { useAtom } from "jotai";
 import React from "react";
 import { avatarFor, downloadCSV, fmtCountdown, pseudonym, timeAgo } from "../libs/helpers";
@@ -153,7 +152,7 @@ const AuthorsPanel = ({ thread, posts, votes, authors, mutedMap }) => {
                       {r.questions} question{r.questions !== 1 ? 's' : ''} · {r.votes} vote{r.votes !== 1 ? 's' : ''}
                     </Text>
                   </VStack>
-                  {muted && <Badge colorScheme="red">muted</Badge>}
+                  {muted && <Badge tone="error">muted</Badge>}
                 </HStack>
                 <Button
                   variant="outline"
@@ -462,19 +461,19 @@ const RoomHeader = () => {
         {/* Room status badges — only the ones that need attention */}
         <HStack spacing={2} flexWrap="wrap">
           {meta.slowModeSec > 0 && (
-            <Badge fontSize="xs" px={2} py={1} colorScheme="yellow">🐢 slow mode {meta.slowModeSec}s</Badge>
+            <Badge tone="warning">slow mode {meta.slowModeSec}s</Badge>
           )}
           {meta.moderated && (
-            <Badge fontSize="xs" px={2} py={1} colorScheme="orange">🛡 host reviews questions before they go live</Badge>
+            <Badge tone="accent">host reviews questions before they go live</Badge>
           )}
           {voteBudget > 0 ? (
             <Tooltip label={votesLeft <= 0 ? 'You\'ve used all your votes — retract one to get it back' : 'Tapping ▲ spends one vote — retracting refunds it'}>
-              <Badge fontSize="xs" px={2} py={1} colorScheme={votesLeft <= 0 ? 'red' : 'teal'}>
-                🗳️ {votesLeft} of {voteBudget} votes left
+              <Badge tone={votesLeft <= 0 ? 'error' : 'info'}>
+                {votesLeft} of {voteBudget} votes left
               </Badge>
             </Tooltip>
           ) : (
-            <Badge fontSize="xs" px={2} py={1} colorScheme="gray">🗳️ unlimited votes</Badge>
+            <Badge>🗳️ unlimited votes</Badge>
           )}
         </HStack>
 
