@@ -197,7 +197,7 @@ with sync_playwright() as pw:
     page.goto(f"{BASE}/{ROOM}", wait_until="load")
     page.get_by_label("Sign in / your account").wait_for(state="visible", timeout=30000)
     page.get_by_label("Sign in / your account").click()
-    modal_email = page.locator('.chakra-modal__body input[type="email"]')
+    modal_email = page.get_by_role("dialog").locator('input[type="email"]')
     modal_email.wait_for(state="visible", timeout=15000)
     page.keyboard.press("Escape")
     print("e. 🔑 in-room opens the sign-in modal")
@@ -223,7 +223,7 @@ with sync_playwright() as pw:
     page.wait_for_timeout(700)
     page.get_by_label("Sign in / your account").wait_for(state="visible", timeout=10000)
     page.get_by_label("Sign in / your account").click()
-    page.locator('.chakra-modal__body input[type="email"]').wait_for(state="visible", timeout=15000)
+    page.get_by_role("dialog").locator('input[type="email"]').wait_for(state="visible", timeout=15000)
     print("e. 🔑 in the scrolled slim bar opens the sign-in modal")
 
     ctx.close()

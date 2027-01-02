@@ -1,8 +1,7 @@
 import { BellIcon, ChatIcon, CheckIcon, CloseIcon, DeleteIcon, LinkIcon, StarIcon, TriangleUpIcon, ViewIcon, WarningIcon } from "@chakra-ui/icons";
 import {
-  Avatar, Badge, Box, Button, Collapse, HStack, IconButton, Input, Modal, ModalBody,
-  ModalCloseButton, ModalContent, ModalHeader, ModalOverlay, Skeleton, Text, Textarea,
-  Tooltip, useToast, VStack,
+  Avatar, Badge, Box, Button, Collapse, HStack, IconButton, Input, Skeleton, Text, Textarea,
+  Tooltip, VStack,
 } from "@chakra-ui/react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useAtom } from "jotai";
@@ -14,7 +13,9 @@ import {
   useAuthors, useFollowedQuestions, usePosts, usePostStatus, useReplies, useThreadMeta, useVotes,
 } from "../libs/hooks";
 import { aliasAtom, authorFilterAtom, densityAtom, myOnlyAtom, searchAtom, sortModeAtom, statusFilterAtom, threadIdAtom } from "../libs/jotaiAtoms";
+import toast from "../libs/toast";
 import { parseLocation, questionUrl } from "../libs/url";
+import AppDialog from "./AppDialog";
 
 const MotionBox = motion(Box);
 const FLAG_THRESHOLD = 3; // N audience flags auto-hide a post from non-hosts
@@ -38,7 +39,6 @@ const QuestionCard = ({
   const hostId = meta && meta.hostId;
   const av = avatarFor(authorId);
   const name = authorId ? pseudonym(authorId) : null;
-  const toast = useToast();
   const [threadOpen, setThreadOpen] = React.useState(false);
   const [replyOpen, setReplyOpen] = React.useState(false);
   const [replyText, setReplyText] = React.useState('');
@@ -51,12 +51,7 @@ const QuestionCard = ({
       const last = Number(window.localStorage.getItem(`rg_lastreply_${thread}`) || 0);
       const waitMs = slowSec * 1000 - (Date.now() - last);
       if (waitMs > 0) {
-        toast({
-          title: `Slow mode is on — wait ${Math.ceil(waitMs / 1000)}s`,
-          status: 'warning',
-          duration: 2000,
-          isClosable: true,
-        });
+        toast.warning(`Slow mode is on — wait ${Math.ceil(waitMs / 1000)}s`);
         return;
       }
     }
@@ -436,75 +431,70 @@ const MergeModal = ({
     !q.trim() || String(c.text).toLowerCase().includes(q.trim().toLowerCase())
   );
   return (
-    <Modal isOpen={isOpen} onClose={onClose} isCentered scrollBehavior="inside">
-      <ModalOverlay />
-      <ModalContent>
-        <ModalHeader fontSize="md">
-          {mode === 'merge' ? '🔀 Merge into…' : '🔀 Merged questions'}
-        </ModalHeader>
-        <ModalCloseButton />
-        <ModalBody pb={6}>
-          {mode === 'merge' ? (
-            <VStack align="stretch" spacing={2}>
-              <Input
-                placeholder="Search questions…"
-                value={q}
-                onChange={(e) => setQ(e.target.value)}
-                onKeyDown={(e) => { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) e.target.blur(); }}
-                size="sm"
-              />
-              <Text fontSize="xs" opacity={0.65}>
-                The selected question disappears from the list; its votes are added to the target.
-              </Text>
-              {filtered.length === 0 && (
-                <Text fontSize="sm" opacity={0.6} textAlign="center" py={4}>
-                  No other questions to merge into.
-                </Text>
-              )}
-              {filtered.map((c) => (
-                <Button
-                  key={c.key}
-                  variant="ghost"
-                  justifyContent="flex-start"
-                  h="auto"
-                  py={2}
-                  whiteSpace="normal"
-                  textAlign="left"
-                  onClick={() => { onPickTarget(c.key); onClose(); }}
-                >
-                  <VStack align="start" spacing={0} w="100%">
-                    <Text fontSize="sm" noOfLines={2}>{String(c.text)}</Text>
-                    <Text fontSize="xs" opacity={0.6}>
-                      ▲ {voteCountOf(c.key)} votes{c.answered ? ' · ✓ answered' : ''}
-                    </Text>
-                  </VStack>
-                </Button>
-              ))}
-            </VStack>
-          ) : (
-            <VStack align="stretch" spacing={2}>
-              <Text fontSize="xs" opacity={0.65}>
-                These questions are merged into this one — their votes count toward its total.
-              </Text>
-              {mergedSources.length === 0 && (
-                <Text fontSize="sm" opacity={0.6} textAlign="center" py={4}>Nothing merged.</Text>
-              )}
-              {mergedSources.map((s) => (
-                <HStack key={s.key} justify="space-between" layerStyle="glass" p={2} borderRadius="lg">
-                  <VStack align="start" spacing={0} flex={1} minW={0}>
-                    <Text fontSize="sm" noOfLines={2}>{String(s.text)}</Text>
-                    <Text fontSize="xs" opacity={0.6}>▲ {voteCountOf(s.key)} votes</Text>
-                  </VStack>
-                  <Button size="sm" variant="outline" onClick={() => onUnmerge(s.key)}>
-                    Unmerge
-                  </Button>
-                </HStack>
-              ))}
-            </VStack>
+    <AppDialog
+      isOpen={isOpen}
+      onClose={onClose}
+      title={mode === 'merge' ? '🔀 Merge into…' : '🔀 Merged questions'}
+    >
+      {mode === 'merge' ? (
+        <VStack align="stretch" spacing={2}>
+          <Input
+            placeholder="Search questions…"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            onKeyDown={(e) => { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) e.target.blur(); }}
+            size="sm"
+          />
+          <Text fontSize="xs" opacity={0.65}>
+            The selected question disappears from the list; its votes are added to the target.
+          </Text>
+          {filtered.length === 0 && (
+            <Text fontSize="sm" opacity={0.6} textAlign="center" py={4}>
+              No other questions to merge into.
+            </Text>
           )}
-        </ModalBody>
-      </ModalContent>
-    </Modal>
+          {filtered.map((c) => (
+            <Button
+              key={c.key}
+              variant="ghost"
+              justifyContent="flex-start"
+              h="auto"
+              py={2}
+              whiteSpace="normal"
+              textAlign="left"
+              onClick={() => { onPickTarget(c.key); onClose(); }}
+            >
+              <VStack align="start" spacing={0} w="100%">
+                <Text fontSize="sm" noOfLines={2}>{String(c.text)}</Text>
+                <Text fontSize="xs" opacity={0.6}>
+                  ▲ {voteCountOf(c.key)} votes{c.answered ? ' · ✓ answered' : ''}
+                </Text>
+              </VStack>
+            </Button>
+          ))}
+        </VStack>
+      ) : (
+        <VStack align="stretch" spacing={2}>
+          <Text fontSize="xs" opacity={0.65}>
+            These questions are merged into this one — their votes count toward its total.
+          </Text>
+          {mergedSources.length === 0 && (
+            <Text fontSize="sm" opacity={0.6} textAlign="center" py={4}>Nothing merged.</Text>
+          )}
+          {mergedSources.map((s) => (
+            <HStack key={s.key} justify="space-between" layerStyle="glass" p={2} borderRadius="lg">
+              <VStack align="start" spacing={0} flex={1} minW={0}>
+                <Text fontSize="sm" noOfLines={2}>{String(s.text)}</Text>
+                <Text fontSize="xs" opacity={0.6}>▲ {voteCountOf(s.key)} votes</Text>
+              </VStack>
+              <Button size="sm" variant="outline" onClick={() => onUnmerge(s.key)}>
+                Unmerge
+              </Button>
+            </HStack>
+          ))}
+        </VStack>
+      )}
+    </AppDialog>
   );
 };
 
@@ -525,7 +515,6 @@ const PostList = () => {
   const { meta, isHost, readOnly, updateMeta } = useThreadMeta(thread);
   const mine = getVoterId();
   const mutedMap = (thread && meta && meta.mutedAuthors) || {};
-  const toast = useToast();
 
   // Question deep links: #q-<postKey> in the URL highlights one question
   // and scrolls it into view. Posts stream in async via Gun, so the
@@ -546,9 +535,9 @@ const PostList = () => {
     const url = questionUrl(window.location.origin, { thread, alias, key });
     try {
       await navigator.clipboard.writeText(url);
-      toast({ title: '🔗 Link copied', status: 'success', duration: 1500, isClosable: true });
+      toast.success('🔗 Link copied');
     } catch {
-      toast({ title: 'Copy failed — the link is in the address bar', description: url, status: 'warning', duration: 3000 });
+      toast.warning(`Copy failed — the link is in the address bar — ${url}`);
     }
   };
 
@@ -591,13 +580,7 @@ const PostList = () => {
         announced.set(key, true);
         const q = posts.find((p) => p.key === key);
         const text = q ? String(q.text) : 'A question you follow';
-        toast({
-          title: '✅ Your followed question was answered',
-          description: text.slice(0, 120),
-          status: 'success',
-          duration: 4000,
-          isClosable: true,
-        });
+        toast.success(`✅ Your followed question was answered — ${text.slice(0, 120)}`);
         try {
           if (typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'granted') {
             // eslint-disable-next-line no-new
@@ -608,7 +591,7 @@ const PostList = () => {
         }
       }
     });
-  }, [status, followed, thread, posts, toast]);
+  }, [status, followed, thread, posts]);
 
   // Merge resolution: st/<key>.mergedInto points at the merge target.
   // Follow the chain to the root (cycle-guarded); merged sources hide from
@@ -640,12 +623,7 @@ const PostList = () => {
       gun.get(`t/${thread}/v/${key}`).get(getVoterId()).put(null); // retract vote
     } else {
       if (budgetLimited && spentVotes >= voteBudget) {
-        toast({
-          title: `You've used all ${voteBudget} votes — retract one to re-vote`,
-          status: 'warning',
-          duration: 2500,
-          isClosable: true,
-        });
+        toast.warning(`You've used all ${voteBudget} votes — retract one to re-vote`);
         return;
       }
       gun.get(`t/${thread}/v/${key}`).put({ [getVoterId()]: 1 });

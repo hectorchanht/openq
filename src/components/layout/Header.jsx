@@ -1,7 +1,6 @@
 import { ArrowRightIcon, CloseIcon, MoonIcon, SunIcon } from "@chakra-ui/icons";
 import {
-  Box, HStack, IconButton, Input, Modal, ModalBody, ModalCloseButton,
-  ModalContent, ModalHeader, ModalOverlay, Text, VStack, useColorMode,
+  Box, HStack, IconButton, Input, Text, VStack, useColorMode,
 } from "@chakra-ui/react";
 import { useAtom } from "jotai";
 import { motion } from "framer-motion";
@@ -10,6 +9,7 @@ import React from "react";
 import { useFocus, useRelayOfflineConfirmed, useScrollCollapsed } from "../../libs/hooks";
 import { alertMsgAtom, aliasAtom, threadIdAtom } from "../../libs/jotaiAtoms";
 import { isReservedSegment, nameToSegment, roomPath } from "../../libs/url";
+import AppDialog from "../AppDialog";
 import Logo, { LogoMark } from "../Logo";
 import SignInPanel from "../SignInPanel";
 import ThoughtHeapButton from "../ThoughtHeap";
@@ -77,7 +77,8 @@ const Header = () => {
 
   React.useEffect(() => {
     function handleKeyDown(e) {
-      if (e.key === 'Escape' && (thread || alias)) {
+      // Escape in an open dialog closes the dialog, not the queue
+      if (e.key === 'Escape' && (thread || alias) && !document.querySelector('dialog[open]')) {
         exitThread()
       }
     }
@@ -166,16 +167,9 @@ const Header = () => {
     />
   );
   const signInModal = (
-    <Modal isOpen={signInOpen} onClose={() => setSignInOpen(false)} isCentered>
-      <ModalOverlay />
-      <ModalContent>
-        <ModalHeader fontSize="md">🔑 Your account</ModalHeader>
-        <ModalCloseButton />
-        <ModalBody pb={6}>
-          <SignInPanel bare />
-        </ModalBody>
-      </ModalContent>
-    </Modal>
+    <AppDialog isOpen={signInOpen} onClose={() => setSignInOpen(false)} title="🔑 Your account">
+      <SignInPanel bare />
+    </AppDialog>
   );
 
   // On your private page (alias set by the sign-in panel) the header

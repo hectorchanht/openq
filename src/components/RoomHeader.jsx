@@ -12,7 +12,6 @@ import {
   Skeleton,
   Text,
   Tooltip,
-  useToast,
   VStack,
 } from "@chakra-ui/react";
 import { useAtom } from "jotai";
@@ -42,6 +41,7 @@ import {
   statusFilterAtom,
   threadIdAtom,
 } from "../libs/jotaiAtoms";
+import toast from "../libs/toast";
 import { presentUrl } from "../libs/url";
 import ShareQR from "./ShareQR";
 import { PollCreateModal } from "./PollsSection";
@@ -214,7 +214,6 @@ const RoomHeader = () => {
   const pending = usePending(thread);
   const notify = useNewQuestionNotify(thread);
   const polls = usePolls(thread);
-  const toast = useToast();
 
   const [editing, setEditing] = React.useState(false);
   const [titleDraft, setTitleDraft] = React.useState('');
@@ -341,23 +340,17 @@ const RoomHeader = () => {
       });
     }
     downloadCSV(`openq-${thread}-export.csv`, rows);
-    toast({ title: 'CSV exported', status: 'success', duration: 1500, isClosable: true });
+    toast.success('CSV exported');
   };
 
   const toggleNotify = async () => {
     const res = await notify.toggle();
     if (res === 'denied') {
-      toast({
-        title: 'Notifications blocked',
-        description: 'Allow notifications in your browser settings, then try again.',
-        status: 'warning',
-        duration: 4000,
-        isClosable: true,
-      });
+      toast.warning('Notifications blocked — Allow notifications in your browser settings, then try again.');
     } else if (res === 'unsupported') {
-      toast({ title: 'Notifications not supported in this browser', status: 'warning', duration: 3000 });
+      toast.warning('Notifications not supported in this browser');
     } else if (!notify.enabled) {
-      toast({ title: '🔔 You\'ll be notified of new questions', status: 'success', duration: 2000 });
+      toast.success('🔔 You\'ll be notified of new questions');
     }
   };
 
@@ -373,7 +366,7 @@ const RoomHeader = () => {
       setCopied(true);
       setTimeout(() => setCopied(false), 1500);
     } catch {
-      toast({ title: 'Copy failed — select the key manually', status: 'warning', duration: 2000 });
+      toast.warning('Copy failed — select the key manually');
     }
   };
 
@@ -382,23 +375,17 @@ const RoomHeader = () => {
     claimHost(claimDraft);
     setClaimDraft('');
     setClaimOpen(false);
-    toast({
-      title: 'Host key saved 🔑',
-      description: 'If the key matches this queue, host controls are now unlocked.',
-      status: 'info',
-      duration: 3000,
-      isClosable: true,
-    });
+    toast.info('Host key saved 🔑 — If the key matches this queue, host controls are now unlocked.');
   };
 
   const doApprove = (key, text) => {
     approvePending(thread, key, text);
-    toast({ title: 'Question approved ✅', status: 'success', duration: 1500, isClosable: true });
+    toast.success('Question approved ✅');
   };
 
   const doReject = (key) => {
     rejectPending(thread, key);
-    toast({ title: 'Question rejected', status: 'info', duration: 1500, isClosable: true });
+    toast.info('Question rejected');
   };
 
   return (

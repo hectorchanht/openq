@@ -7,10 +7,10 @@ import {
   HStack,
   IconButton,
   Input,
-  Switch,
   Text,
   VStack,
 } from "@chakra-ui/react";
+import { Switch } from "@dawn-studio/components/react";
 import Head from "next/head";
 import React from "react";
 import { track } from "../libs/analytics";
@@ -132,23 +132,12 @@ const SupporterSection = () => {
             <Text fontSize="sm" opacity={0.8}>
               ☕ You&apos;re a supporter — thanks for tipping!
             </Text>
-            <HStack spacing={3} align="center">
-              <Switch
-                id="hide-sponsored-strip"
-                isChecked={hideStrip}
-                onChange={toggleHideStrip}
-                colorScheme="purple"
-              />
-              <Text
-                as="label"
-                htmlFor="hide-sponsored-strip"
-                fontSize="sm"
-                opacity={0.85}
-                cursor="pointer"
-              >
-                Hide sponsored strip
-              </Text>
-            </HStack>
+            <Switch
+              label="Hide sponsored strip"
+              visibleLabel
+              checked={hideStrip}
+              onChange={toggleHideStrip}
+            />
             <Text fontSize="xs" opacity={0.6} lineHeight="1.5">
               Supporters can hide the strip anytime.
             </Text>

@@ -1,8 +1,7 @@
 import { CheckIcon, CloseIcon, DeleteIcon, LockIcon } from "@chakra-ui/icons";
 import {
-  Badge, Box, Button, Collapse, HStack, IconButton, Input, Modal, ModalBody,
-  ModalCloseButton, ModalContent, ModalHeader, ModalOverlay, Text, Tooltip,
-  useToast, VStack,
+  Badge, Box, Button, Collapse, HStack, IconButton, Input, Text, Tooltip,
+  VStack,
 } from "@chakra-ui/react";
 import { motion } from "framer-motion";
 import { useAtom } from "jotai";
@@ -12,6 +11,8 @@ import {
   createPoll, deletePoll, setPollClosed, usePolls, useThreadMeta, votePoll,
 } from "../libs/hooks";
 import { threadIdAtom } from "../libs/jotaiAtoms";
+import toast from "../libs/toast";
+import AppDialog from "./AppDialog";
 
 // Host-only poll creation. 2–6 options, single choice.
 // (Client-enforced like all host controls — a modified client could create
@@ -19,7 +20,6 @@ import { threadIdAtom } from "../libs/jotaiAtoms";
 export const PollCreateModal = ({ isOpen, onClose, thread }) => {
   const [q, setQ] = React.useState('');
   const [options, setOptions] = React.useState(['', '']);
-  const toast = useToast();
   const optRefs = React.useRef([]);
 
   React.useEffect(() => {
@@ -36,93 +36,80 @@ export const PollCreateModal = ({ isOpen, onClose, thread }) => {
   const create = () => {
     const clean = options.map((o) => o.trim()).filter(Boolean);
     if (!q.trim() || clean.length < 2) {
-      toast({
-        title: 'Give the poll a question and at least 2 options',
-        status: 'warning',
-        duration: 2000,
-        isClosable: true,
-      });
+      toast.warning('Give the poll a question and at least 2 options');
       return;
     }
     createPoll(thread, uniqueKey(), { q: q.trim(), options: clean, by: null });
     onClose();
-    toast({ title: '📊 Poll is live', status: 'success', duration: 1500, isClosable: true });
+    toast.success('📊 Poll is live');
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} isCentered>
-      <ModalOverlay />
-      <ModalContent mx={4}>
-        <ModalHeader fontSize="md">📊 New poll</ModalHeader>
-        <ModalCloseButton />
-        <ModalBody pb={6}>
-          <VStack align="stretch" spacing={3}>
+    <AppDialog isOpen={isOpen} onClose={onClose} title="📊 New poll">
+      <VStack align="stretch" spacing={3}>
+        <Input
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          onKeyDown={(e) => { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) create(); }}
+          placeholder="Poll question — e.g. Which topic next?"
+          maxLength={140}
+          data-autofocus
+        />
+        {options.map((o, i) => (
+          <HStack key={i} spacing={2}>
             <Input
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              onKeyDown={(e) => { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) create(); }}
-              placeholder="Poll question — e.g. Which topic next?"
-              maxLength={140}
-              autoFocus
+              value={o}
+              onChange={(e) => setOpt(i, e.target.value)}
+              ref={(el) => (optRefs.current[i] = el)}
+              onKeyDown={(e) => {
+                if (e.key !== 'Enter') return;
+                e.preventDefault();
+                if (i === options.length - 1 && options.length < 6) {
+                  setOptions((prev) => [...prev, '']);
+                  setTimeout(() => optRefs.current[options.length]?.focus(), 0);
+                } else {
+                  optRefs.current[i + 1]?.focus();
+                }
+              }}
+              placeholder={`Option ${i + 1}`}
+              maxLength={80}
+              minW={0}
             />
-            {options.map((o, i) => (
-              <HStack key={i} spacing={2}>
-                <Input
-                  value={o}
-                  onChange={(e) => setOpt(i, e.target.value)}
-                  ref={(el) => (optRefs.current[i] = el)}
-                  onKeyDown={(e) => {
-                    if (e.key !== 'Enter') return;
-                    e.preventDefault();
-                    if (i === options.length - 1 && options.length < 6) {
-                      setOptions((prev) => [...prev, '']);
-                      setTimeout(() => optRefs.current[options.length]?.focus(), 0);
-                    } else {
-                      optRefs.current[i + 1]?.focus();
-                    }
-                  }}
-                  placeholder={`Option ${i + 1}`}
-                  maxLength={80}
-                  minW={0}
-                />
-                {options.length > 2 && (
-                  <IconButton
-                    size="sm"
-                    variant="ghost"
-                    aria-label={`remove option ${i + 1}`}
-                    icon={<CloseIcon />}
-                    onClick={() =>
-                      setOptions((prev) => prev.filter((_, j) => j !== i))
-                    }
-                  />
-                )}
-              </HStack>
-            ))}
-            {options.length < 6 && (
-              <Button
+            {options.length > 2 && (
+              <IconButton
                 size="sm"
                 variant="ghost"
-                alignSelf="flex-start"
-                onClick={() => setOptions((prev) => [...prev, ''])}
-              >
-                + Add option ({options.length}/6)
-              </Button>
+                aria-label={`remove option ${i + 1}`}
+                icon={<CloseIcon />}
+                onClick={() =>
+                  setOptions((prev) => prev.filter((_, j) => j !== i))
+                }
+              />
             )}
-            <Text fontSize="xs" opacity={0.6}>
-              Single choice — one vote per person, changeable while the poll is open.
-            </Text>
-            <Button colorScheme="purple" onClick={create}>
-              Launch poll 🚀
-            </Button>
-          </VStack>
-        </ModalBody>
-      </ModalContent>
-    </Modal>
+          </HStack>
+        ))}
+        {options.length < 6 && (
+          <Button
+            size="sm"
+            variant="ghost"
+            alignSelf="flex-start"
+            onClick={() => setOptions((prev) => [...prev, ''])}
+          >
+            + Add option ({options.length}/6)
+          </Button>
+        )}
+        <Text fontSize="xs" opacity={0.6}>
+          Single choice — one vote per person, changeable while the poll is open.
+        </Text>
+        <Button colorScheme="purple" onClick={create}>
+          Launch poll 🚀
+        </Button>
+      </VStack>
+    </AppDialog>
   );
 };
 
 const PollCard = ({ thread, poll, isHost, readOnly }) => {
-  const toast = useToast();
   const votedIdx = poll.myVote;
 
   const doVote = (idx) => {
@@ -133,12 +120,7 @@ const PollCard = ({ thread, poll, isHost, readOnly }) => {
   const doCloseToggle = () => {
     if (!isHost) return;
     setPollClosed(thread, poll.id, !poll.closed);
-    toast({
-      title: poll.closed ? '📊 Poll reopened' : '🔒 Poll closed — results frozen',
-      status: 'info',
-      duration: 1800,
-      isClosable: true,
-    });
+    toast.info(poll.closed ? '📊 Poll reopened' : '🔒 Poll closed — results frozen');
   };
 
   const doDelete = () => {

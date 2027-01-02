@@ -1,0 +1,146 @@
+#!/usr/bin/env python3
+"""Failing-if-broken: the dialogs, sheet, switch and toasts come from
+@dawn-studio/components and can be worked by keyboard on a 320px phone.
+
+In each theme a host opens every dialog of a queue. Focus must start inside
+(on the field to fill in, where there is one), Tab must stay inside, Escape and
+a press outside must close it, and focus must return to the button that opened
+it. A toast must leave the composer free, and show over an open dialog. The switch
+must follow the app's accent colour when that changes.
+
+The relay is this script and every other outside request is blocked, so it
+runs against localhost only.
+
+    npm run build
+    python3 test/serve-static.py 8977 out &
+    python3 test/kit-controls.py http://localhost:8977
+
+Needs `pip install playwright` + `playwright install chromium`.
+Exit code 0 = contract holds; 1 = broken (each failed check printed).
+"""
+import re
+import sys
+import uuid
+from urllib.parse import urlparse
+
+from playwright.sync_api import Error, expect, sync_playwright
+
+from room_page import ask, join
+
+BASE = (sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8977").rstrip("/")
+if urlparse(BASE).hostname not in ("localhost", "127.0.0.1"):
+    sys.exit("localhost only: this test never writes to the live graph")
+WAIT = 4000
+SURFACE = {"dark": "#14141f", "light": "#f7fafc"}  # src/styles/kit.css
+INSIDE = "() => !!document.activeElement.closest('dialog[open]')"
+# Nothing lies over the middle of the element.
+ON_TOP = """(el) => {
+  const r = el.getBoundingClientRect();
+  return el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+}"""
+
+failed = []
+
+
+def check(name, action):
+    try:
+        action()
+        print(f"ok   {name}", flush=True)
+    except (Error, AssertionError) as e:
+        failed.append(name)
+        print(f"FAIL {name}: {str(e).strip().splitlines()[0]}", flush=True)
+
+
+def works_by_keyboard(page, opener, kind, first_field):
+    opener.click()
+    dialog = page.locator(f"dialog.{kind}[open]")
+    expect(dialog).to_be_visible(timeout=WAIT)
+    if first_field:
+        expect(dialog.get_by_placeholder(first_field)).to_be_focused(timeout=WAIT)
+    assert page.evaluate(INSIDE), "focus did not start inside"
+    for key in ["Tab"] * 12 + ["Shift+Tab"] * 12:
+        page.keyboard.press(key)
+        assert page.evaluate(INSIDE), f"{key} left the dialog"
+    box = dialog.bounding_box()
+    assert box["x"] >= 0 and box["x"] + box["width"] <= 320, f"wider than the phone: {box}"
+    assert dialog.evaluate("(d) => d.scrollWidth <= d.clientWidth"), "scrolls sideways"
+    page.keyboard.press("Escape")
+    expect(dialog).to_have_count(0, timeout=WAIT)
+    expect(opener).to_be_focused(timeout=WAIT)
+    opener.click()
+    expect(dialog).to_be_visible(timeout=WAIT)
+    page.mouse.click(160, 4)
+    expect(dialog).to_have_count(0, timeout=WAIT)
+
+
+def run_theme(browser, theme):
+    page = join(browser, [], f"{BASE}/")
+    page.set_default_timeout(WAIT)
+    page.set_viewport_size({"width": 320, "height": 700})
+    page.evaluate(
+        """(t) => {
+          localStorage.setItem('chakra-ui-color-mode', t);
+          localStorage.setItem('dawn_supporter', '1');
+        }""", theme)
+    page.goto(f"{BASE}/pwkit{uuid.uuid4().hex[:12]}", wait_until="load")
+    page.get_by_role("button", name="Open queue").click(timeout=20000)
+    page.get_by_role("button", name=re.compile("Host tools")).click()
+    ask(page, "PW first question")
+    ask(page, "PW second question")
+
+    def button(name):
+        return page.get_by_role("button", name=name).first
+
+    def theme_reaches_the_kit():
+        surface = page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--dc-surface').trim()")
+        assert surface == SURFACE[theme], f"surface is {surface!r}"
+
+    check(f"{theme}: the kit wears the theme", theme_reaches_the_kit)
+
+    def composer_stays_free():
+        expect(page.locator(".dc-toast", has_text="Question posted").first).to_be_visible(timeout=WAIT)
+        for control in (page.get_by_placeholder("Ask a question"), page.locator("header")):
+            assert control.evaluate(ON_TOP), "a toast covers it"
+
+    check(f"{theme}: a toast covers neither composer nor header", composer_stays_free)
+    for name, opener, kind, field in [
+        ("account dialog", "Sign in / your account", "dc-dialog", None),
+        ("QR dialog", "QR join", "dc-dialog", None),
+        ("poll dialog", "New poll", "dc-dialog", "Poll question"),
+        ("merge dialog", "merge", "dc-dialog", None),
+        ("thought heap", "Thought heap", "dc-sheet", "Park a thought"),
+    ]:
+        check(f"{theme}: {name}", lambda: works_by_keyboard(page, button(opener), kind, field))
+
+    def warning_over_dialog():
+        if page.locator("dialog[open]").count() == 0:
+            button("New poll").click()
+        button("Launch poll").click()
+        toast = page.locator(".dc-toast", has_text="Give the poll a question")
+        expect(toast).to_be_visible(timeout=WAIT)
+        assert toast.evaluate(ON_TOP), "the dialog covers the toast"
+
+    check(f"{theme}: a warning shows over the open dialog", warning_over_dialog)
+
+    def switch():
+        page.goto(f"{BASE}/settings.html", wait_until="load")
+        control = page.get_by_role("switch", name="Hide sponsored strip")
+        expect(control).to_have_class(re.compile("dc-switch"), timeout=WAIT)
+        expect(control).to_have_attribute("aria-checked", "false")
+        control.press("Space")
+        expect(control).to_have_attribute("aria-checked", "true")
+        assert page.evaluate("localStorage.getItem('dawn_sponsored_hidden')"), "not saved"
+        page.evaluate("document.documentElement.style.setProperty('--color-primary', 'rgb(0, 128, 0)')")
+        expect(control).to_have_css("background-color", "rgb(0, 128, 0)")
+
+    check(f"{theme}: the switch saves, and follows a changed accent", switch)
+    page.context.close()
+
+
+with sync_playwright() as pw:
+    browser = pw.chromium.launch()
+    for theme in ("dark", "light"):
+        run_theme(browser, theme)
+    browser.close()
+
+sys.exit(1 if failed else 0)

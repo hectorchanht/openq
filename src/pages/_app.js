@@ -1,4 +1,7 @@
 import { ChakraProvider } from '@chakra-ui/react'
+import '@dawn-studio/components/tokens.css'
+import '@dawn-studio/components/bridge.css'
+import '@dawn-studio/components/components.css'
 import { useAtom } from 'jotai'
 import { useRouter } from 'next/router'
 import React from 'react'
@@ -6,6 +9,7 @@ import { initAnalytics } from '../libs/analytics'
 import { aliasAtom, threadIdAtom } from '../libs/jotaiAtoms'
 import theme from '../libs/theme'
 import { parseLocation } from '../libs/url'
+import '../styles/kit.css'
 
 // The URL is the single source of truth for location: this is the ONLY
 // place threadIdAtom / aliasAtom are written. Everything else navigates

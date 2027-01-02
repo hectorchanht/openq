@@ -1,11 +1,12 @@
 import { CheckIcon } from '@chakra-ui/icons';
-import { Box, HStack, IconButton, Text, Textarea, useToast } from '@chakra-ui/react';
+import { Box, HStack, IconButton, Text, Textarea } from '@chakra-ui/react';
 import { useAtom } from "jotai";
 import React from 'react';
 import gun from '../libs/gun';
 import { findSimilarPost } from '../libs/helpers';
 import { getVoterId, usePosts, useThreadMeta } from '../libs/hooks';
 import { aliasAtom, heapDraftAtom, threadIdAtom } from "../libs/jotaiAtoms";
+import toast from '../libs/toast';
 
 // Keys must be unique per post: unix-seconds collide when two posts land
 // in the same second, silently overwriting each other.
@@ -17,7 +18,6 @@ const AddPost = () => {
   const [alias] = useAtom(aliasAtom);
   const [heapDraft, setHeapDraft] = useAtom(heapDraftAtom);
   const { readOnly, expired, closed, meta, isHost } = useThreadMeta(thread);
-  const toast = useToast();
   const posts = usePosts(thread, alias);
 
   // Thought Heap "→ Question": a promoted heap item arrives as a DRAFT —
@@ -78,12 +78,7 @@ const AddPost = () => {
       const last = Number(window.localStorage.getItem(`rg_lastpost_${thread}`) || 0);
       const waitMs = slowSec * 1000 - (Date.now() - last);
       if (waitMs > 0) {
-        toast({
-          title: `Slow mode is on — wait ${Math.ceil(waitMs / 1000)}s`,
-          status: 'warning',
-          duration: 2000,
-          isClosable: true,
-        });
+        toast.warning(`Slow mode is on — wait ${Math.ceil(waitMs / 1000)}s`);
         return;
       }
     }
@@ -113,15 +108,9 @@ const AddPost = () => {
     setValue('');
     if (thread) {
       if (moderated) {
-        toast({
-          title: 'Sent for review 👀',
-          description: 'The host will approve your question shortly.',
-          status: 'info',
-          duration: 2500,
-          isClosable: true,
-        });
+        toast.info('Sent for review 👀 — The host will approve your question shortly.');
       } else {
-        toast({ title: 'Question posted 🎤', status: 'success', duration: 1500, isClosable: true });
+        toast.success('Question posted 🎤');
       }
     }
   }

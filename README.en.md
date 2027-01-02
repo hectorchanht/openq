@@ -308,6 +308,7 @@ deploys it. `GET /healthz` reports its state. To run your own:
 
 - [Next.js](https://nextjs.org) 14 + React 18
 - [Chakra UI](https://chakra-ui.com) for components (custom dark-first glassmorphism theme)
+- [@dawn-studio/components](https://www.npmjs.com/package/@dawn-studio/components) for the dialogs, bottom sheet, switch and toasts (colours in `src/styles/kit.css`)
 - [Gun.js](https://gun.eco) (+ SEA for user auth) for decentralized storage
 - [Jotai](https://jotai.org) for state
 - [Framer Motion](https://www.framer.com/motion/) for card animations

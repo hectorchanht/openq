@@ -1,12 +1,6 @@
 import {
   Box,
   Button,
-  Modal,
-  ModalBody,
-  ModalCloseButton,
-  ModalContent,
-  ModalHeader,
-  ModalOverlay,
   Text,
   useDisclosure,
   VStack,
@@ -15,6 +9,7 @@ import { QRCodeSVG } from "qrcode.react";
 import React from "react";
 import { track } from "../libs/analytics";
 import { roomUrl } from "../libs/url";
+import AppDialog from "./AppDialog";
 
 // Scan-to-join: shows a large QR code of the thread URL so an audience can
 // join instantly from their phones. Meant to be screen-shared at events.
@@ -45,26 +40,19 @@ const ShareQR = ({ thread }) => {
         <Box as="span" mr={1}>▦</Box> QR join
       </Button>
 
-      <Modal isOpen={isOpen} onClose={onClose} isCentered size="md">
-        <ModalOverlay />
-        <ModalContent>
-          <ModalHeader fontSize="md">Scan to join “{thread}”</ModalHeader>
-          <ModalCloseButton />
-          <ModalBody pb={6}>
-            <VStack spacing={3}>
-              <Box bg="white" p={4} borderRadius="md">
-                {url && <QRCodeSVG value={url} size={240} level="M" />}
-              </Box>
-              <Text fontSize="sm" opacity={0.75} wordBreak="break-all" textAlign="center">
-                {url}
-              </Text>
-              <Button size="sm" variant="outline" onClick={copy}>
-                {copied ? "Copied!" : "Copy link"}
-              </Button>
-            </VStack>
-          </ModalBody>
-        </ModalContent>
-      </Modal>
+      <AppDialog isOpen={isOpen} onClose={onClose} title={`Scan to join “${thread}”`}>
+        <VStack spacing={3}>
+          <Box bg="white" p={4} borderRadius="md">
+            {url && <QRCodeSVG value={url} size={240} level="M" />}
+          </Box>
+          <Text fontSize="sm" opacity={0.75} wordBreak="break-all" textAlign="center">
+            {url}
+          </Text>
+          <Button size="sm" variant="outline" onClick={copy}>
+            {copied ? "Copied!" : "Copy link"}
+          </Button>
+        </VStack>
+      </AppDialog>
     </>
   );
 };

@@ -1,0 +1,36 @@
+/* OpenQ's colours, under the names @dawn-studio/components/bridge.css reads.
+   Chakra puts data-theme on <html>, so the kit follows the theme toggle. */
+:root, [data-theme="dark"] {
+  --color-bg: #0b0b14;
+  --color-surface: #14141f;
+  --color-surface-2: #1f1f2e;
+  --color-text: #edf2f7;
+  --color-text-muted: #a0aec0;
+  --color-border: #35354a;
+  --color-primary: #a78bfa;
+  --color-focus: #c4b5fd;
+}
+[data-theme="light"] {
+  --color-bg: #f7fafc;
+  --color-surface: #f7fafc;
+  --color-surface-2: #edf2f7;
+  --color-text: #1a202c;
+  --color-text-muted: #4a5568;
+  --color-border: #cbd5e0;
+  --color-primary: #805ad5;
+  --color-focus: #6b46c1;
+}
+:root {
+  --dc-sheet-height: 85dvh; /* the Thought Heap holds a list */
+}
+/* The page behind an open dialog stays where it is. */
+html:has(dialog:modal) {
+  overflow: hidden;
+}
+/* The composer and a phone's dialogs sit at the bottom, so toasts go to the top: under the header, or over a dialog's backdrop. */
+.dc-toaster {
+  inset: calc(80px + env(safe-area-inset-top)) 16px auto;
+}
+dialog > .dc-toaster {
+  inset: max(16px, env(safe-area-inset-top)) 16px auto;
+}

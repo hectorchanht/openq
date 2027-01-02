@@ -1,7 +1,6 @@
 import { CheckIcon, CloseIcon, DeleteIcon, EditIcon } from "@chakra-ui/icons";
 import {
-  Badge, Box, Button, Drawer, DrawerBody, DrawerCloseButton, DrawerContent,
-  DrawerHeader, DrawerOverlay, HStack, IconButton, Input, Text, Textarea,
+  Badge, Box, Button, HStack, IconButton, Input, Text, Textarea,
   useDisclosure, VStack,
 } from "@chakra-ui/react";
 import { useAtom } from "jotai";
@@ -11,6 +10,7 @@ import { loadHeap, makeHeapItem, saveHeap } from "../libs/heap";
 import { timeAgo } from "../libs/helpers";
 import { heapDraftAtom, threadIdAtom } from "../libs/jotaiAtoms";
 import { isReservedSegment, roomPath } from "../libs/url";
+import AppDialog from "./AppDialog";
 
 // 🧠 Thought Heap — private quick-capture scratchpad.
 // Born from Hector's philosophy-meetup story: strangers discussing, one
@@ -195,92 +195,74 @@ const ThoughtHeapButton = () => {
         )}
       </Box>
 
-      <Drawer isOpen={isOpen} onClose={onClose} placement="bottom" initialFocusRef={captureRef}>
-        <DrawerOverlay />
-        <DrawerContent
-          borderTopRadius="2xl"
-          bg="#14141f"
-          maxH="85vh"
-        >
-          <Box maxW="640px" mx="auto" w="100%" display="flex" flexDirection="column" minH={0}>
-            <DrawerHeader px={4} pt={4} pb={2} minW={0}>
-              <HStack justifyContent="space-between" alignItems="center" w="100%" minW={0}>
-                <Text fontWeight="bold" minW={0} isTruncated>
-                  🧠 Thought Heap
-                  <Text as="span" fontWeight="normal" fontSize="xs" opacity={0.55} ml={2}>
-                    private — stays on this device
-                  </Text>
-                </Text>
-                <DrawerCloseButton position="static" flexShrink={0} />
-              </HStack>
-            </DrawerHeader>
-            <DrawerBody px={4} pb={6} overflowY="auto" minW={0}>
-              {/* Quick capture — one tap, no room switching, no confirmation */}
-              <HStack spacing={2} mb={4} w="100%">
-                <Input
-                  ref={captureRef}
-                  value={capture}
-                  onChange={(e) => setCapture(e.target.value)}
-                  onKeyDown={(e) => { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) park(); }}
-                  placeholder={thread ? `Park a thought for “${thread}”…` : 'Park a thought…'}
-                  size="md"
-                  flex={1}
-                  minW={0}
-                />
-                <Button
-                  colorScheme="purple"
-                  onClick={park}
-                  isDisabled={!capture.trim()}
-                  flexShrink={0}
-                  minH="44px"
-                  aria-label="Park this thought"
-                >
-                  Park
-                </Button>
-              </HStack>
+      <AppDialog sheet isOpen={isOpen} onClose={onClose} title="🧠 Thought Heap">
+        <Text fontSize="xs" opacity={0.7} mb={3}>
+          private — stays on this device
+        </Text>
+        {/* Quick capture — one tap, no room switching, no confirmation */}
+        <HStack spacing={2} mb={4} w="100%">
+          <Input
+            ref={captureRef}
+            data-autofocus
+            value={capture}
+            onChange={(e) => setCapture(e.target.value)}
+            onKeyDown={(e) => { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) park(); }}
+            placeholder={thread ? `Park a thought for “${thread}”…` : 'Park a thought…'}
+            size="md"
+            flex={1}
+            minW={0}
+          />
+          <Button
+            colorScheme="purple"
+            onClick={park}
+            isDisabled={!capture.trim()}
+            flexShrink={0}
+            minH="44px"
+            aria-label="Park this thought"
+          >
+            Park
+          </Button>
+        </HStack>
 
-              {items.length === 0 ? (
-                <Box textAlign="center" py={8} px={2} opacity={0.75}>
-                  <Text fontSize="3xl" mb={3}>🧠</Text>
-                  <Text fontSize="md" mb={1} fontWeight="semibold">
-                    Heard something that sparked a thought?
-                  </Text>
-                  <Text fontSize="sm" opacity={0.7}>
-                    Park it here while someone else has the floor — turn it
-                    into a question when it&apos;s your turn.
-                  </Text>
-                </Box>
-              ) : (
-                <VStack spacing={3} align="stretch" w="100%" minW={0} mb={4}>
-                  {items.map((item) => (
-                    <HeapItem
-                      key={item.id}
-                      item={item}
-                      onPromote={promote}
-                      onUpdate={update}
-                      onDelete={remove}
-                    />
-                  ))}
-                </VStack>
-              )}
-
-              {items.length > 0 && (
-                <Box textAlign="center">
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    colorScheme="red"
-                    leftIcon={<CloseIcon />}
-                    onClick={clearAll}
-                  >
-                    Clear all ({items.length})
-                  </Button>
-                </Box>
-              )}
-            </DrawerBody>
+        {items.length === 0 ? (
+          <Box textAlign="center" py={8} px={2} opacity={0.75}>
+            <Text fontSize="3xl" mb={3}>🧠</Text>
+            <Text fontSize="md" mb={1} fontWeight="semibold">
+              Heard something that sparked a thought?
+            </Text>
+            <Text fontSize="sm" opacity={0.7}>
+              Park it here while someone else has the floor — turn it
+              into a question when it&apos;s your turn.
+            </Text>
           </Box>
-        </DrawerContent>
-      </Drawer>
+        ) : (
+          <VStack spacing={3} align="stretch" w="100%" minW={0} mb={4}>
+            {items.map((item) => (
+              <HeapItem
+                key={item.id}
+                item={item}
+                onPromote={promote}
+                onUpdate={update}
+                onDelete={remove}
+              />
+            ))}
+          </VStack>
+        )}
+
+        {items.length > 0 && (
+          <Box textAlign="center">
+            <Button
+              size="sm"
+              variant="ghost"
+              colorScheme="red"
+              leftIcon={<CloseIcon />}
+              onClick={clearAll}
+            >
+              Clear all ({items.length})
+            </Button>
+          </Box>
+        )}
+      </AppDialog>
     </>
   );
 };
