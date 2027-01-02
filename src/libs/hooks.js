@@ -1,3 +1,4 @@
+import { createNavMachine } from '@dawn-studio/scroll-reveal-nav';
 import React from 'react';
 import { useAtom } from 'jotai';
 import gun from './gun';
@@ -12,29 +13,49 @@ export const useFocus = () => {
   return [htmlElRef, setFocus]
 }
 
-// Scroll-collapse state for the landing header: true once the page is
-// scrolled past `collapseAt`, false again near the top (< `expandAt`).
-// The hysteresis band between the two thresholds keeps the header from
-// flapping when the scroll position hovers at one boundary. Passive
-// listener, rAF-throttled — at most one state update per frame.
-export const useScrollCollapsed = (collapseAt = 120, expandAt = 40) => {
-  const [collapsed, setCollapsed] = React.useState(false);
+// The Dawn scroll nav (@dawn-studio/scroll-reveal-nav) for a React header: the
+// header leaves with the page on the way down and a slim bar comes back, pinned,
+// on any scroll up. `ref` goes on the header in the page flow. `ride` is null
+// while nothing is pinned, else the px (0 or less) the bar has ridden away;
+// `height` is the header's own, to hold its place while it is pinned.
+// The package's own DOM binding pins the header itself; here the full landing
+// header is half a phone screen, so the app pins the slim bar instead.
+export const useScrollRevealNav = () => {
+  const ref = React.useRef(null);
+  const machineRef = React.useRef(null);
+  const heightRef = React.useRef(0);
+  const [ride, setRide] = React.useState(null);
+  const apply = React.useCallback(({ mode, translateY }) => {
+    setRide(mode === 'floating' ? translateY : null);
+  }, []);
   React.useEffect(() => {
+    const height = () => {
+      const el = ref.current;
+      heightRef.current = el.offsetHeight;
+      return el.offsetHeight + parseFloat(getComputedStyle(el).marginBottom);
+    };
+    const machine = machineRef.current = createNavMachine({ height: height() });
+    machine.reset(window.scrollY);
     let raf = 0;
     const measure = () => {
       raf = 0;
-      const y = window.scrollY || 0;
-      setCollapsed((prev) => (y > collapseAt ? true : y < expandAt ? false : prev));
+      // a dialog opened from the bar lives in the bar: keep it until it closes
+      if (document.querySelector('dialog[open]')) return;
+      machine.setHeight(height()); // it changes with the room, the sign-in state, the width
+      apply(machine.scrollTo(window.scrollY));
     };
     const onScroll = () => { if (!raf) raf = requestAnimationFrame(measure); };
-    measure();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => {
       window.removeEventListener('scroll', onScroll);
       if (raf) cancelAnimationFrame(raf);
     };
-  }, [collapseAt, expandAt]);
-  return collapsed;
+  }, [apply]);
+  // keyboard focus in a bar that is riding away brings it back
+  const reveal = React.useCallback(() => {
+    if (machineRef.current?.state.mode === 'floating') apply(machineRef.current.reveal());
+  }, [apply]);
+  return { ref, ride, height: heightRef.current, reveal };
 }
 
 // Tracks whether the Gun relay websocket is actually open.

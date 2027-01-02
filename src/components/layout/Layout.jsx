@@ -16,8 +16,8 @@ const Layout = ({ children }) => {
           align to it (children must not add their own horizontal padding). */}
       {/* overflowX="clip": defensive guard — no single misbehaving element
           can ever trigger mobile Chrome's shrink-to-fit again. `clip` (unlike
-          `hidden`) doesn't create a scroll container, so the sticky header
-          keeps working. */}
+          `hidden`) doesn't create a scroll container: the page itself scrolls,
+          which the header's scroll nav listens to. */}
       <Head>
         {/* <!-- Primary Meta Tags --> */}
         <title>OpenQ — the forum in a queue</title>

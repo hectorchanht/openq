@@ -28,7 +28,6 @@ const runs = (f) => gates.includes(`test/${f}`) || (f.endsWith(".test.mjs") && g
 
 // Tests no gate runs yet. Only ever shorten this list.
 const NOT_IN_CI = [
-  "header-scroll.py",
   "url-nav.py", // writes to the live relay
 ];
 

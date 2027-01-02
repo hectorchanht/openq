@@ -5,7 +5,7 @@ import { useAtom } from "jotai";
 import { motion } from "framer-motion";
 import { useRouter } from 'next/router';
 import React from "react";
-import { useFocus, useRelayOfflineConfirmed, useScrollCollapsed } from "../../libs/hooks";
+import { useFocus, useRelayOfflineConfirmed, useScrollRevealNav } from "../../libs/hooks";
 import { alertMsgAtom, aliasAtom, threadIdAtom } from "../../libs/jotaiAtoms";
 import { isReservedSegment, nameToSegment, roomPath } from "../../libs/url";
 import AppDialog from "../AppDialog";
@@ -44,9 +44,9 @@ const Header = () => {
   const [thread] = useAtom(threadIdAtom);
 
   const { toggleColorMode, colorMode } = useColorMode();
-  // Landing header scroll-collapse: past ~120px the full header gives the
-  // screen back to the content and shrinks to the slim one-row bar.
-  const scrolled = useScrollCollapsed(120, 40);
+  // The header scrolls away with the page; a scroll up pins the slim bar.
+  const { ref: headerRef, ride, height, reveal } = useScrollRevealNav();
+  const pinned = ride !== null;
   const [username, setUsernameState] = React.useState('');
   const [roomError, setRoomError] = React.useState('');
   const [usernameRef, setInputUsernameFocus] = useFocus()
@@ -208,7 +208,7 @@ const Header = () => {
     </HStack>
   );
 
-  // Landing, scrolled down: the SAME slim one-row bar as in a room, minus
+  // Landing, pinned on a scroll up: the SAME slim one-row bar as in a room, minus
   // the close button (there is nothing to exit) — logo mark, heap, relay
   // status, theme toggle. Tapping the mark is home (a safe no-op here).
   const landingCompactBar = (
@@ -227,44 +227,36 @@ const Header = () => {
   );
 
   const slim = !!(onOwnPage || thread);
-  const showCompact = slim || scrolled;
+  const card = { layerStyle: "glass", borderRadius: "2xl", p: 2, spacing: 2, align: "stretch" };
 
   return (
-    <Box as={"header"} mb={3} position="sticky" top={2} zIndex={20}>
-      <VStack
-        layerStyle="glass"
-        borderRadius="2xl"
-        p={2}
-        spacing={2}
-        align="stretch"
-      >
-        {/* Swap is keyed + faded so the height change reads as a ~200ms
-            settle, not a snap (framer-motion, already a dependency). */}
-        <motion.div
-          key={showCompact ? "compact" : "full"}
-          initial={{ opacity: 0, y: -4 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.2, ease: "easeOut" }}
+    // minHeight holds the slim row's place while that row is pinned.
+    <Box as="header" ref={headerRef} mb={3} style={slim && pinned ? { minHeight: height } : undefined} onFocus={reveal}>
+      {!slim && (
+        <VStack {...card} visibility={pinned ? "hidden" : undefined}>
+          {/* Row 1: brand lockup left, status controls right */}
+          <HStack justifyContent="space-between" alignItems="center" w="100%" spacing={2}>
+            <Logo size={30} wordmark onClick={exitThread} />
+            <HStack spacing={0} flexShrink={0}>
+              <ThoughtHeapButton />
+              <RelayStatus />
+              {toggleColor}
+            </HStack>
+          </HStack>
+          {/* Row 2: room entry */}
+          {roomEntry}
+          {/* Row 3: email sign-in + private page ownership */}
+          <SignInPanel />
+        </VStack>
+      )}
+      {(slim || pinned) && (
+        <Box
+          className={pinned ? "oq-bar-pinned" : undefined}
+          style={pinned ? { transform: `translateY(${ride}px)` } : undefined}
         >
-          {showCompact ? (slim ? compactBar : landingCompactBar) : (
-            <VStack spacing={2} align="stretch" w="100%">
-              {/* Row 1: brand lockup left, status controls right */}
-              <HStack justifyContent="space-between" alignItems="center" w="100%" spacing={2}>
-                <Logo size={30} wordmark onClick={exitThread} />
-                <HStack spacing={0} flexShrink={0}>
-                  <ThoughtHeapButton />
-                  <RelayStatus />
-                  {toggleColor}
-                </HStack>
-              </HStack>
-              {/* Row 2: room entry */}
-              {roomEntry}
-              {/* Row 3: email sign-in + private page ownership */}
-              <SignInPanel />
-            </VStack>
-          )}
-        </motion.div>
-      </VStack>
+          <VStack {...card}>{slim ? compactBar : landingCompactBar}</VStack>
+        </Box>
+      )}
       {signInModal}
     </Box>
   );

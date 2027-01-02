@@ -28,6 +28,14 @@
 html:has(dialog:modal) {
   overflow: hidden;
 }
+/* The slim header, pinned after a scroll up, lines up with the page column (Layout's Container). */
+.oq-bar-pinned {
+  position: fixed;
+  top: max(8px, env(safe-area-inset-top));
+  left: max(16px, calc(50% - 464px));
+  right: max(16px, calc(50% - 464px));
+  z-index: 20;
+}
 /* The composer and a phone's dialogs sit at the bottom, so toasts go to the top: under the header, or over a dialog's backdrop. */
 .dc-toaster {
   inset: calc(80px + env(safe-area-inset-top)) 16px auto;

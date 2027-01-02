@@ -216,15 +216,16 @@ with sync_playwright() as pw:
         fail(f"/u/<alias> header not slim ({slim_h:.0f}px) — alias not parsed")
     print(f"b. /u/{ALIAS} is the private page (slim header {slim_h:.0f}px)")
 
-    # --- e2. 🔑 in the scrolled landing slim bar ----------------------------
+    # --- e2. 🔑 in the landing slim bar, pinned after a scroll up -----------
     page.goto(BASE + "/", wait_until="load")
     page.locator("header").first.wait_for(state="visible", timeout=30000)
-    page.evaluate("window.scrollTo(0, 600)")
-    page.wait_for_timeout(700)
+    for y in (800, 740):  # the header leaves on the way down; a scroll up pins the slim bar
+        page.evaluate("y => window.scrollTo(0, y)", y)
+        page.wait_for_timeout(300)
     page.get_by_label("Sign in / your account").wait_for(state="visible", timeout=10000)
     page.get_by_label("Sign in / your account").click()
     page.get_by_role("dialog").locator('input[type="email"]').wait_for(state="visible", timeout=15000)
-    print("e. 🔑 in the scrolled slim bar opens the sign-in modal")
+    print("e. 🔑 in the pinned slim bar opens the sign-in modal")
 
     ctx.close()
     browser.close()
