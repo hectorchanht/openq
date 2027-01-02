@@ -1,5 +1,6 @@
 import { CloseIcon } from "@chakra-ui/icons";
-import { Box, HStack, IconButton, Text } from "@chakra-ui/react";
+import { Box, HStack, Text } from "@chakra-ui/react";
+import { Button } from "@dawn-studio/components/react";
 import { motion } from "framer-motion";
 import { useAtom } from "jotai";
 import React from "react";
@@ -39,13 +40,15 @@ const Spotlight = () => {
             🎙 NOW DISCUSSING
           </Text>
           {isHost && (
-            <IconButton
-              size="xs"
+            <Button
+              iconOnly
               variant="ghost"
+              size="sm"
               aria-label="clear spotlight"
-              icon={<CloseIcon />}
               onClick={() => updateMeta({ discussingKey: null })}
-            />
+            >
+              <CloseIcon />
+            </Button>
           )}
         </HStack>
         <Text fontSize="xl" fontWeight="semibold" lineHeight="1.5" wordBreak="break-word">

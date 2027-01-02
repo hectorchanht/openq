@@ -1,5 +1,6 @@
 import { CheckIcon } from '@chakra-ui/icons';
-import { Box, HStack, IconButton, Text, Textarea } from '@chakra-ui/react';
+import { Box, HStack, Text, Textarea } from "@chakra-ui/react";
+import { Button } from "@dawn-studio/components/react";
 import { useAtom } from "jotai";
 import React from 'react';
 import gun from '../libs/gun';
@@ -139,16 +140,15 @@ const AddPost = () => {
           minW={0}
           placeholder={disabledMsg || (thread ? 'Ask a question… (Enter to send)' : 'leave secrets here for people to find ~')}
         />
-        <IconButton
+        <Button
+          iconOnly
+          variant="primary"
           aria-label="post"
-          colorScheme="purple"
-          size="md"
-          minW="44px"
-          minH="44px"
-          isDisabled={!value.trim() || readOnly}
+          disabled={!value.trim() || readOnly}
           onClick={submitValue}
-          icon={<CheckIcon boxSize={5} />}
-        />
+        >
+          <CheckIcon boxSize={5} />
+        </Button>
       </HStack>
       {similar && (
         <Text fontSize="sm" color="orange.300" mt={2} px={1}>

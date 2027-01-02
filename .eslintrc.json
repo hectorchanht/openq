@@ -4,7 +4,7 @@
     "no-restricted-imports": ["error", {
       "paths": [{
         "name": "@chakra-ui/react",
-        "importNames": ["Button"],
+        "importNames": ["Button", "IconButton"],
         "message": "Use the same control from @dawn-studio/components/react; Chakra is for layout only."
       }]
     }]

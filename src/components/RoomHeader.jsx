@@ -5,7 +5,6 @@ import {
   Box,
   Collapse,
   HStack,
-  IconButton,
   Input,
   Select,
   Skeleton,
@@ -428,20 +427,20 @@ const RoomHeader = () => {
               </Box>
               {isHost && (
                 <Tooltip label="Edit queue title & description">
-                  <IconButton
-                    size="sm"
-                    minH="40px"
-                    minW="40px"
+                  <Button
+                    iconOnly
                     variant="ghost"
+                    size="sm"
                     aria-label="edit queue title"
-                    icon={<EditIcon />}
                     onClick={() => {
                       setTitleDraft(meta.title || '');
                       setDescDraft(meta.desc || '');
                       setEditing(true);
                     }}
-                    flexShrink={0}
-                  />
+                    style={{ flexShrink: 0 }}
+                  >
+                    <EditIcon />
+                  </Button>
                 </Tooltip>
               )}
             </HStack>

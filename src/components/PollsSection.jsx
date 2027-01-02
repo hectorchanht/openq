@@ -4,7 +4,6 @@ import {
   Box,
   Collapse,
   HStack,
-  IconButton,
   Input,
   Text,
   Tooltip,
@@ -84,15 +83,17 @@ export const PollCreateModal = ({ isOpen, onClose, thread }) => {
               minW={0}
             />
             {options.length > 2 && (
-              <IconButton
-                size="sm"
+              <Button
+                iconOnly
                 variant="ghost"
+                size="sm"
                 aria-label={`remove option ${i + 1}`}
-                icon={<CloseIcon />}
                 onClick={() =>
                   setOptions((prev) => prev.filter((_, j) => j !== i))
                 }
-              />
+              >
+                <CloseIcon />
+              </Button>
             )}
           </HStack>
         ))}
@@ -158,14 +159,16 @@ const PollCard = ({ thread, poll, isHost, readOnly }) => {
               </Button>
             </Tooltip>
             <Tooltip label="Delete poll">
-              <IconButton
-                size="sm"
+              <Button
+                iconOnly
                 variant="ghost"
+                size="sm"
                 aria-label="delete poll"
-                icon={<DeleteIcon />}
-                color="red.400"
                 onClick={doDelete}
-              />
+                style={{ color: 'var(--dc-error)' }}
+              >
+                <DeleteIcon />
+              </Button>
             </Tooltip>
           </HStack>
         )}

@@ -3,7 +3,6 @@ import {
   Badge,
   Box,
   HStack,
-  IconButton,
   Input,
   Text,
   Textarea,
@@ -84,27 +83,30 @@ const HeapItem = ({ item, onPromote, onUpdate, onDelete }) => {
             >
               → Question
             </Button>
-            <IconButton
-              size="sm"
+            <Button
+              iconOnly
               variant="ghost"
+              size="sm"
               aria-label="edit thought"
               title="Edit"
-              icon={<EditIcon />}
               onClick={() => { setEditText(item.text); setEditing(true); }}
-              flexShrink={0}
-            />
-            <IconButton
-              size="sm"
+              style={{ flexShrink: 0 }}
+            >
+              <EditIcon />
+            </Button>
+            <Button
+              iconOnly
               variant="ghost"
-              colorScheme="red"
+              size="sm"
               aria-label="delete thought"
               title="Delete"
-              icon={<DeleteIcon />}
               onClick={() => {
                 if (window.confirm('Delete this thought?')) onDelete(item.id);
               }}
-              flexShrink={0}
-            />
+              style={{ color: 'var(--dc-error)', flexShrink: 0 }}
+            >
+              <DeleteIcon />
+            </Button>
           </HStack>
         </>
       )}

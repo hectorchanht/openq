@@ -4,7 +4,6 @@ import {
   FormControl,
   Heading,
   HStack,
-  IconButton,
   Input,
   Text,
   VStack,
@@ -162,15 +161,17 @@ const SupporterSection = () => {
               autoComplete="off"
               spellCheck={false}
             />
-            <IconButton
+            <Button
+              iconOnly
+              variant="outline"
               aria-label="Copy license key"
               title="Copy license key"
-              icon={<CopyIcon />}
               onClick={copyKey}
-              isDisabled={!key}
-              variant="outline"
-              flexShrink={0}
-            />
+              disabled={!key}
+              style={{ flexShrink: 0 }}
+            >
+              <CopyIcon />
+            </Button>
           </HStack>
         </FormControl>
         {copied && (

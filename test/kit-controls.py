@@ -113,7 +113,33 @@ def buttons(page, theme):
     assert len(held) == 1, "sent twice"
 
 
-CONTROLS = [buttons]
+def icon_buttons(page, theme):
+    """Square, big enough, named for a screen reader, and worked by keyboard."""
+    for name in ("toggle ColorMode", "edit queue title", "upvote", "copy link to this question",
+                 "toggle answered", "toggle pin", "delete post", "post"):
+        el = page.get_by_label(name, exact=True).first
+        expect(el).to_have_class(re.compile("dc-btn--icon"))
+        box = el.bounding_box()
+        assert box["width"] >= 40 and box["height"] >= 40, f"{name} is {box}"
+    nameless = page.evaluate("""() => [...document.querySelectorAll('button')].filter((el) =>
+      !el.getAttribute('aria-label') && !el.textContent.trim()).length""")
+    assert not nameless, f"{nameless} buttons have no name"
+    nothing_hangs_out(page)
+    upvote = page.get_by_label("upvote", exact=True).first
+    upvote.press("Enter")
+    voted = page.get_by_label("remove upvote").first
+    expect(voted).to_have_attribute("aria-pressed", "true")
+    expect(voted).to_be_focused()
+    voted.press("Space")
+    expect(page.get_by_label("remove upvote")).to_have_count(0)
+    mode = page.get_by_label("toggle ColorMode")
+    mode.press("Enter")
+    expect(page.locator("html")).to_have_attribute("data-theme", "light" if theme == "dark" else "dark")
+    expect(mode).to_be_focused()
+    mode.press("Enter")
+
+
+CONTROLS = [buttons, icon_buttons]
 
 
 def run_theme(browser, theme):

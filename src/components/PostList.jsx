@@ -5,7 +5,6 @@ import {
   Box,
   Collapse,
   HStack,
-  IconButton,
   Input,
   Skeleton,
   Text,
@@ -102,27 +101,21 @@ const QuestionCard = ({
         {thread && (
           <VStack spacing={1} minW={compact ? '44px' : '48px'} pt={compact ? 0 : 1}>
             <Tooltip label={voteLabel}>
-              <IconButton
-                size="md"
-                minW="44px"
-                minH="44px"
-                variant={voted ? 'solid' : 'ghost'}
-                colorScheme={voted ? 'cyan' : 'gray'}
+              <Button
+                iconOnly
+                variant={voted ? 'primary' : 'outline'}
                 aria-label={voted ? 'remove upvote' : 'upvote'}
                 aria-pressed={voted}
-                icon={<TriangleUpIcon boxSize={5} />}
                 onClick={() => onVote(post.key)}
-                isDisabled={voteDisabled}
-                borderRadius="xl"
-                borderWidth={voted ? '0' : '1px'}
-                borderColor="whiteAlpha.200"
-                boxShadow={voted ? '0 0 14px rgba(34,211,238,0.35)' : undefined}
-              />
+                disabled={voteDisabled}
+              >
+                <TriangleUpIcon boxSize={5} />
+              </Button>
             </Tooltip>
             <Text
               fontWeight="extrabold"
               fontSize="lg"
-              color={voted ? 'cyan.300' : 'gray.400'}
+              color={voted ? 'var(--dc-accent)' : 'var(--dc-muted)'}
               aria-label={`${voteCount} upvotes${voted ? ' — you upvoted this' : ''}`}
             >
               ▲ {voteCount}
@@ -181,33 +174,30 @@ const QuestionCard = ({
             )}
             {/* Deep-link share — copies /<room>#q-<key> (see libs/url) */}
             <Tooltip label="Copy link to this question">
-              <IconButton
-                size="sm"
+              <Button
+                iconOnly
                 variant="ghost"
+                size="sm"
                 aria-label="copy link to this question"
-                icon={<LinkIcon boxSize={3.5} />}
-                color="gray.500"
                 onClick={onShare}
-                minW="32px"
-                minH="32px"
-                flexShrink={0}
-              />
+                style={{ flexShrink: 0, color: 'var(--dc-muted)' }}
+              >
+                <LinkIcon boxSize={3.5} />
+              </Button>
             </Tooltip>
             {/* Follow — sits at the row's end so it never shifts other content */}
             <Tooltip label={followed ? 'Following — tap to unfollow' : 'Follow this question — get pinged when it\u2019s answered'}>
-              <IconButton
-                size="sm"
+              <Button
+                iconOnly
                 variant="ghost"
+                size="sm"
                 aria-label={followed ? 'unfollow this question' : 'follow this question'}
                 aria-pressed={followed}
-                icon={<BellIcon boxSize={4} />}
-                color={followed ? 'yellow.400' : 'gray.500'}
                 onClick={onToggleFollow}
-                minW="32px"
-                minH="32px"
-                ml="auto"
-                flexShrink={0}
-              />
+                style={{ marginLeft: 'auto', flexShrink: 0, color: followed ? 'var(--dc-warning)' : 'var(--dc-muted)' }}
+              >
+                <BellIcon boxSize={4} />
+              </Button>
             </Tooltip>
           </HStack>
 
@@ -265,15 +255,16 @@ const QuestionCard = ({
                           </Text>
                         </VStack>
                         {canDelete && (
-                          <IconButton
-                            size="sm"
+                          <Button
+                            iconOnly
                             variant="ghost"
+                            size="sm"
                             aria-label="delete reply"
-                            icon={<DeleteIcon />}
-                            color="red.400"
-                            flexShrink={0}
                             onClick={() => onDeleteReply(post.key, r)}
-                          />
+                            style={{ flexShrink: 0, color: 'var(--dc-error)' }}
+                          >
+                            <DeleteIcon />
+                          </Button>
                         )}
                       </HStack>
                     );
@@ -304,21 +295,25 @@ const QuestionCard = ({
                       autoFocus
                     />
                     <VStack spacing={1}>
-                      <IconButton
-                        aria-label="send reply"
-                        icon={<CheckIcon />}
-                        colorScheme="purple"
+                      <Button
+                        iconOnly
+                        variant="primary"
                         size="sm"
+                        aria-label="send reply"
                         onClick={sendReply}
-                        isDisabled={!replyText.trim()}
-                      />
-                      <IconButton
-                        aria-label="cancel reply"
-                        icon={<CloseIcon />}
+                        disabled={!replyText.trim()}
+                      >
+                        <CheckIcon />
+                      </Button>
+                      <Button
+                        iconOnly
                         variant="ghost"
                         size="sm"
+                        aria-label="cancel reply"
                         onClick={() => { setReplyOpen(false); setReplyText(''); }}
-                      />
+                      >
+                        <CloseIcon />
+                      </Button>
                     </VStack>
                   </HStack>
                 ) : (
@@ -332,37 +327,43 @@ const QuestionCard = ({
               )}
               {!isHost && !readOnly && (
                 <Tooltip label="Flag as inappropriate (3 flags hides it)">
-                  <IconButton
-                    size="sm"
+                  <Button
+                    iconOnly
                     variant="ghost"
+                    size="sm"
                     aria-label="flag question"
-                    icon={<WarningIcon />}
-                    color={flagCount > 0 ? 'orange.400' : 'gray.500'}
                     onClick={() => onFlag(post.key)}
-                    ml="auto"
-                    flexShrink={0}
-                  />
+                    style={{ marginLeft: 'auto', flexShrink: 0, color: flagCount > 0 ? 'var(--dc-warning)' : 'var(--dc-muted)' }}
+                  >
+                    <WarningIcon />
+                  </Button>
                 </Tooltip>
               )}
               {isHost && (
                 <>
                   <Tooltip label={answered ? 'Mark as unanswered' : 'Mark as answered'}>
-                    <IconButton
-                      size="sm" variant="ghost"
+                    <Button
+                      iconOnly
+                      variant="ghost"
+                      size="sm"
                       aria-label="toggle answered"
-                      icon={<CheckIcon />}
-                      color={answered ? 'green.400' : 'gray.500'}
                       onClick={() => onToggleAnswered(post.key, answered)}
-                    />
+                      style={{ color: answered ? 'var(--dc-success)' : 'var(--dc-muted)' }}
+                    >
+                      <CheckIcon />
+                    </Button>
                   </Tooltip>
                   <Tooltip label={spotlighted ? 'Remove from spotlight' : 'Spotlight — now discussing'}>
-                    <IconButton
-                      size="sm" variant="ghost"
+                    <Button
+                      iconOnly
+                      variant="ghost"
+                      size="sm"
                       aria-label="spotlight question"
-                      icon={<ViewIcon />}
-                      color={spotlighted ? 'purple.400' : 'gray.500'}
                       onClick={() => onSpotlight(post.key, spotlighted)}
-                    />
+                      style={{ color: spotlighted ? 'var(--dc-accent-text)' : 'var(--dc-muted)' }}
+                    >
+                      <ViewIcon />
+                    </Button>
                   </Tooltip>
                   {!orphanedMerge && (
                     <Tooltip label="Merge this duplicate into another question — its votes are added to the target">
@@ -372,31 +373,40 @@ const QuestionCard = ({
                     </Tooltip>
                   )}
                   <Tooltip label={hidden ? 'Unhide' : 'Hide from audience'}>
-                    <IconButton
-                      size="sm" variant="ghost"
+                    <Button
+                      iconOnly
+                      variant="ghost"
+                      size="sm"
                       aria-label="toggle hidden"
-                      icon={<WarningIcon />}
-                      color={hidden ? 'red.400' : 'gray.500'}
                       onClick={() => onToggleHidden(post.key, hidden)}
-                    />
+                      style={{ color: hidden ? 'var(--dc-error)' : 'var(--dc-muted)' }}
+                    >
+                      <WarningIcon />
+                    </Button>
                   </Tooltip>
                   <Tooltip label={pinned ? 'Unpin' : 'Pin to top'}>
-                    <IconButton
-                      size="sm" variant="ghost"
+                    <Button
+                      iconOnly
+                      variant="ghost"
+                      size="sm"
                       aria-label="toggle pin"
-                      icon={<StarIcon />}
-                      color={pinned ? 'yellow.400' : 'gray.500'}
                       onClick={() => onTogglePin(post.key, pinned)}
-                    />
+                      style={{ color: pinned ? 'var(--dc-warning)' : 'var(--dc-muted)' }}
+                    >
+                      <StarIcon />
+                    </Button>
                   </Tooltip>
                   <Tooltip label="Delete question">
-                    <IconButton
-                      size="sm" variant="ghost"
+                    <Button
+                      iconOnly
+                      variant="ghost"
+                      size="sm"
                       aria-label="delete post"
-                      icon={<DeleteIcon />}
-                      color="red.400"
                       onClick={() => onDelete(post.key)}
-                    />
+                      style={{ color: 'var(--dc-error)' }}
+                    >
+                      <DeleteIcon />
+                    </Button>
                   </Tooltip>
                   {orphanedMerge && (
                     <Tooltip label="This question was merged into a deleted one — unmerge to restore it">
@@ -884,13 +894,15 @@ const PostList = () => {
       {authorFilterName && (
         <HStack layerStyle="glass" p={2} px={3} borderRadius="xl" fontSize="sm" justify="space-between">
           <Text>👤 Showing questions by <Text as="span" fontWeight="bold">{authorFilterName}</Text></Text>
-          <IconButton
-            size="sm"
+          <Button
+            iconOnly
             variant="ghost"
+            size="sm"
             aria-label="clear author filter"
-            icon={<CloseIcon />}
             onClick={() => setAuthorFilter(null)}
-          />
+          >
+            <CloseIcon />
+          </Button>
         </HStack>
       )}
       <AnimatePresence initial={false}>

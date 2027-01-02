@@ -1,7 +1,6 @@
 import { ArrowRightIcon, CloseIcon, MoonIcon, SunIcon } from "@chakra-ui/icons";
-import {
-  Box, HStack, IconButton, Input, Text, VStack, useColorMode,
-} from "@chakra-ui/react";
+import { Box, HStack, Input, Text, VStack, useColorMode } from "@chakra-ui/react";
+import { Button } from "@dawn-studio/components/react";
 import { useAtom } from "jotai";
 import { motion } from "framer-motion";
 import { useRouter } from 'next/router';
@@ -92,13 +91,18 @@ const Header = () => {
 
   const setUsername = (e) => { setUsernameState(e.target.value); if (roomError) setRoomError(''); };
 
-  const ToggleColor = () => <IconButton
-    variant={"ghost"}
-    color={colorMode === "light" ? "blue.400" : 'yellow.300'}
-    aria-label="toggle ColorMode"
-    icon={colorMode === "light" ? <MoonIcon /> : <SunIcon />}
-    onClick={toggleColorMode}
-  />;
+  const toggleColor = (
+    <Button
+      iconOnly
+      variant="ghost"
+      size="sm"
+      aria-label="toggle ColorMode"
+      onClick={toggleColorMode}
+      style={{ color: colorMode === "light" ? 'var(--dc-info)' : 'var(--dc-warning)' }}
+    >
+      {colorMode === "light" ? <MoonIcon /> : <SunIcon />}
+    </Button>
+  );
 
   const handleEnterShortSecret = (event) => {
     if (event.key === 'Enter' && !event.isComposing && event.keyCode !== 229) enterRoom();
@@ -124,21 +128,19 @@ const Header = () => {
           position="relative"
           _focus={{ zIndex: 1 }}
         />
-        <IconButton
+        <Button
+          iconOnly
+          variant="primary"
+          size="lg"
           aria-label="join the queue"
           title="Join the queue — no signup needed"
-          isDisabled={!username.length || !!alertMsg.length}
-          variant="solid"
-          colorScheme="green"
+          disabled={!username.length || !!alertMsg.length}
           onClick={enterRoom}
-          icon={<ArrowRightIcon />}
-          size="lg"
-          minW="56px"
-          minH="48px"
           borderLeftRadius={0}
-          ml="-1px"
-          flexShrink={0}
-        />
+          style={{ flexShrink: 0, marginLeft: -1, borderRadius: '0 var(--dc-radius) var(--dc-radius) 0' }}
+        >
+          <ArrowRightIcon />
+        </Button>
       </HStack>
       {roomError && (
         <Text fontSize="xs" color="red.300" px={1} lineHeight="1.5" role="alert">
@@ -157,14 +159,17 @@ const Header = () => {
   const [signInOpen, setSignInOpen] = React.useState(false);
   React.useEffect(() => { setSignInOpen(false); }, [router.asPath]);
   const signInButton = (
-    <IconButton
+    <Button
+      iconOnly
       variant="ghost"
+      size="sm"
       aria-label="Sign in / your account"
       title="Sign in / your account"
-      icon={<Text fontSize="lg">🔑</Text>}
       onClick={() => setSignInOpen(true)}
-      flexShrink={0}
-    />
+      style={{ flexShrink: 0 }}
+    >
+      <Text fontSize="lg">🔑</Text>
+    </Button>
   );
   const signInModal = (
     <AppDialog isOpen={signInOpen} onClose={() => setSignInOpen(false)} title="🔑 Your account">
@@ -190,15 +195,17 @@ const Header = () => {
         <ThoughtHeapButton />
         <RelayStatus />
         {signInButton}
-        <ToggleColor />
-        <IconButton
+        {toggleColor}
+        <Button
+          iconOnly
           variant="ghost"
+          size="sm"
           onClick={exitThread}
-          color="red.400"
-          icon={<CloseIcon />}
           aria-label={onOwnPage ? "leave page" : "exit queue"}
-          flexShrink={0}
-        />
+          style={{ flexShrink: 0, color: 'var(--dc-error)' }}
+        >
+          <CloseIcon />
+        </Button>
       </HStack>
     </HStack>
   );
@@ -216,7 +223,7 @@ const Header = () => {
         <ThoughtHeapButton />
         <RelayStatus />
         {signInButton}
-        <ToggleColor />
+        {toggleColor}
       </HStack>
     </HStack>
   );
@@ -249,7 +256,7 @@ const Header = () => {
                 <HStack spacing={0} flexShrink={0}>
                   <ThoughtHeapButton />
                   <RelayStatus />
-                  <ToggleColor />
+                  {toggleColor}
                 </HStack>
               </HStack>
               {/* Row 2: room entry */}
