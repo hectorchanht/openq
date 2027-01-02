@@ -1,5 +1,5 @@
-import { Box, HStack, Select, Text, VStack } from "@chakra-ui/react";
-import { Button } from "@dawn-studio/components/react";
+import { Box, HStack, Text, VStack } from "@chakra-ui/react";
+import { Button, Field } from "@dawn-studio/components/react";
 import { useAtom } from "jotai";
 import React from "react";
 import { track } from "../libs/analytics";
@@ -74,16 +74,16 @@ const ThreadMeta = () => {
           <br />💡 After creating, open <b>🔑 Host key</b> under 🛠 Host tools and save it — it&apos;s the
           only way to regain host on another device.
         </Text>
-        <HStack flexWrap="wrap">
-          <Select value={ttl} onChange={(e) => setTtl(Number(e.target.value))} maxW="190px" minH="44px" size="md">
+        <HStack flexWrap="wrap" align="flex-end">
+          <Field as="select" label="Open for" value={ttl} onChange={(e) => setTtl(Number(e.target.value))} style={{ flex: '1 1 190px' }}>
             {TTL_OPTIONS.map((o) => (
               <option key={o.label} value={o.ms}>{o.label}</option>
             ))}
-          </Select>
-          <Button variant="primary" onClick={openQueue}>
+          </Field>
+          <Button variant="primary" size="lg" onClick={openQueue}>
             Open queue
           </Button>
-          <Button variant="ghost" onClick={() => setDismissed(true)}>
+          <Button variant="ghost" size="lg" onClick={() => setDismissed(true)}>
             Later
           </Button>
         </HStack>

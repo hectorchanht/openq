@@ -81,7 +81,7 @@ def host_and_audience(browser):
     expect(screen.get_by_text("PW first", exact=True)).to_be_visible()
     print("ok   spotlight reaches the audience and the present screen")
 
-    host.get_by_label("Slow mode cooldown").select_option("60")
+    host.get_by_label("Slow mode").select_option("60")
     expect(guest.get_by_text("Slow mode: one question every 60s")).to_be_visible()
     composer = guest.get_by_placeholder("Ask a question")
     composer.fill("PW too soon")

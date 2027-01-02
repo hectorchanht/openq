@@ -5,7 +5,6 @@ import {
   Box,
   Collapse,
   HStack,
-  Select,
   Skeleton,
   Text,
   Tooltip,
@@ -489,18 +488,16 @@ const RoomHeader = () => {
             placeholder="Search questions…"
             style={{ flex: '1 1 200px', minWidth: 0 }}
           />
-          <Select
+          <Field
+            as="select"
+            label="Sort questions"
+            className="oq-quiet-label"
             value={sortMode}
             onChange={(e) => setSortMode(e.target.value)}
-            maxW="148px"
-            flexShrink={0}
-            size="md"
-            minH="44px"
-            aria-label="Sort questions"
           >
             <option value="top">🔥 Top votes</option>
             <option value="newest">🕐 Newest</option>
-          </Select>
+          </Field>
         </HStack>
         <FilterTabs />
 
@@ -581,22 +578,18 @@ const RoomHeader = () => {
                   ⏳ Review pending questions ({pending.length})
                 </Button>
               )}
-              <HStack justify="space-between" flexWrap="wrap" spacing={2}>
-                <Tooltip label="Limit how often each person can post — slows down spam">
-                  <Text fontSize="sm">🐢 Slow mode</Text>
-                </Tooltip>
-                <Select
-                  value={meta.slowModeSec || 0}
-                  onChange={(e) => updateMeta({ slowModeSec: Number(e.target.value) })}
-                  maxW="140px"
-                  size="md"
-                  aria-label="Slow mode cooldown"
-                >
-                  {SLOW_OPTIONS.map((o) => (
-                    <option key={o.sec} value={o.sec}>🐢 {o.label}</option>
-                  ))}
-                </Select>
-              </HStack>
+              <Field
+                as="select"
+                className="oq-field-row"
+                label="🐢 Slow mode"
+                help="How long each person waits between two posts. Slows down spam."
+                value={meta.slowModeSec || 0}
+                onChange={(e) => updateMeta({ slowModeSec: Number(e.target.value) })}
+              >
+                {SLOW_OPTIONS.map((o) => (
+                  <option key={o.sec} value={o.sec}>{o.label}</option>
+                ))}
+              </Field>
               <Field
                 className="oq-field-row"
                 label="🗳️ Votes per person"

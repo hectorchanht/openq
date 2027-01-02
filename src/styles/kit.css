@@ -47,3 +47,12 @@ dialog > .dc-toaster {
 .dc-field .oq-composer {
   min-height: var(--dc-field-height);
 }
+/* The chosen option says what the field is for; its label is for screen readers. */
+.oq-quiet-label > label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

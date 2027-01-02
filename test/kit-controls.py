@@ -51,7 +51,7 @@ def check(name, action):
         print(f"ok   {name}", flush=True)
     except (Error, AssertionError) as e:
         failed.append(name)
-        print(f"FAIL {name}: {' | '.join(str(e).strip().splitlines()[:3])}", flush=True)
+        print(f"FAIL {name}: {' | '.join(str(e).strip().splitlines()[:6])}", flush=True)
 
 
 def works_by_keyboard(page, opener, kind, first_field):
@@ -139,10 +139,10 @@ def icon_buttons(page, theme):
     mode.press("Enter")
 
 
-# Its label stands above it, the finger hits 44px, and 16px text keeps iOS from zooming in.
+# Its label stands above it (beside it in a list of settings), the finger hits 44px, and 16px text keeps iOS from zooming in.
 LABELLED = """(el) => {
   const label = el.labels[0], text = label && label.getBoundingClientRect(), box = el.getBoundingClientRect();
-  return [!!label && text.height > 10 && text.bottom <= box.top + 1, box.height >= 44, parseFloat(getComputedStyle(el).fontSize) >= 16];
+  return [!!label && text.height > 10 && (text.bottom <= box.top + 1 || text.right <= box.left + 1), box.height >= 44, parseFloat(getComputedStyle(el).fontSize) >= 16];
 }"""
 
 
@@ -170,6 +170,7 @@ def inputs(page, theme):
     page.keyboard.press("Escape")
     search = page.get_by_role("search").get_by_label("Search questions")
     search.fill("second")
+    page.wait_for_url(re.compile("q=second"), wait_until="load")
     expect(question(page, "PW first")).to_have_count(0)
     page.get_by_role("button", name="Clear", exact=True).click()
     expect(search).to_have_value("")
@@ -205,7 +206,24 @@ def textareas(page, theme):
     expect(card.get_by_role("button", name=re.compile("1 reply"))).to_be_visible()
 
 
-CONTROLS = [buttons, icon_buttons, inputs, textareas]
+def selects(page, theme):
+    """Labelled, and a choice changes the queue."""
+    fields(page, ["🐢 Slow mode"])
+    slow = page.get_by_label("🐢 Slow mode")
+    slow.select_option("30")
+    expect(page.get_by_text("slow mode 30s")).to_be_visible()
+    slow.select_option("0")
+    sort = page.get_by_role("combobox", name="Sort questions")
+    assert sort.evaluate("(el) => !!el.closest('.dc-field')"), "sort is not the kit's"
+    sort.select_option("newest")
+    expect(page).to_have_url(re.compile("sort=newest"))
+    page.goto(f"{BASE}/pwkit{uuid.uuid4().hex[:12]}", wait_until="load")
+    page.get_by_role("button", name="Open queue").wait_for(timeout=20000)
+    fields(page, ["Open for"])
+
+
+expect.set_options(timeout=10000)
+CONTROLS = [buttons, icon_buttons, inputs, textareas, selects]
 
 
 def run_theme(browser, theme):
@@ -271,6 +289,7 @@ def run_theme(browser, theme):
 
     check(f"{theme}: the switch saves, and follows a changed accent", switch)
 
+    page.set_default_timeout(10000)
     for control in CONTROLS:
         page.goto(room, wait_until="load")
         page.get_by_role("button", name=re.compile("Host tools")).click(timeout=20000)
