@@ -275,8 +275,30 @@ def skeletons(page, theme):
     page.emulate_media(reduced_motion="no-preference")
 
 
+def progress(page, theme):
+    """On the projector each poll option is a named bar that follows the votes and the accent."""
+    page.get_by_role("button", name="New poll").click()
+    for field, text in (("Question", "Which colour?"), ("Option 1", "Red"), ("Option 2", "Blue")):
+        page.get_by_label(field, exact=True).fill(text)
+    page.get_by_role("button", name="Launch poll").click()
+    vote = page.get_by_role("button", name=re.compile("^Blue"))
+    vote.wait_for()
+    screen = page.context.new_page()
+    screen.goto(f"{page.url.split('?')[0]}?present=1", wait_until="load")
+    red, blue = (screen.get_by_role("progressbar", name=re.compile(f"^{name}")) for name in ("Red", "Blue"))
+    expect(blue).to_have_js_property("value", 0)
+    vote.click()
+    expect(blue).to_have_js_property("value", 100)
+    expect(red).to_have_js_property("value", 0)
+    assert blue.evaluate("(el) => !!el.closest('.dc-progress')"), "not the kit's"
+    set_accent(screen, "rgb(0, 100, 0)")
+    fill = blue.evaluate("(el) => getComputedStyle(el.parentElement).getPropertyValue('--dc-accent').trim()")
+    assert fill == "rgb(0, 100, 0)", f"the bar keeps {fill}"
+    screen.close()
+
+
 expect.set_options(timeout=10000)
-CONTROLS = [buttons, icon_buttons, inputs, textareas, selects, badges, tooltips, skeletons]
+CONTROLS = [buttons, icon_buttons, inputs, textareas, selects, badges, tooltips, skeletons, progress]
 
 
 def run_theme(browser, theme):

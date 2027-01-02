@@ -1,5 +1,5 @@
-import { Box, HStack, Progress, Text, VStack } from "@chakra-ui/react";
-import { Badge } from "@dawn-studio/components/react";
+import { Box, HStack, Text, VStack } from "@chakra-ui/react";
+import { Badge, ProgressBar } from "@dawn-studio/components/react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useAtom } from "jotai";
 import React from "react";
@@ -124,25 +124,12 @@ const PresentView = () => {
               const c = livePoll.counts[i] || 0;
               const pct = livePoll.total > 0 ? Math.round((c / livePoll.total) * 100) : 0;
               return (
-                <Box key={i}>
-                  <HStack justify="space-between" mb={1.5} spacing={3}>
-                    <Text fontSize={{ base: 'md', md: 'lg' }} fontWeight="semibold" minW={0} wordBreak="break-word">
-                      {String(opt)}
-                    </Text>
-                    <Text fontSize={{ base: 'md', md: 'lg' }} fontWeight="extrabold" flexShrink={0}>
-                      {c} <Text as="span" opacity={0.6} fontWeight="semibold">· {pct}%</Text>
-                    </Text>
-                  </HStack>
-                  <Progress
-                    value={pct}
-                    size="lg"
-                    borderRadius="full"
-                    colorScheme="purple"
-                    bg="whiteAlpha.100"
-                    hasStripe
-                    isAnimated
-                  />
-                </Box>
+                <ProgressBar
+                  key={i}
+                  className="oq-poll-bar"
+                  label={`${opt} — ${c} · ${pct}%`}
+                  value={pct}
+                />
               );
             })}
           </VStack>
