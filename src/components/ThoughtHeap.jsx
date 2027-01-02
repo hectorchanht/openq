@@ -195,7 +195,7 @@ const ThoughtHeapButton = () => {
             value={capture}
             onChange={(e) => setCapture(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) park(); }}
-            placeholder={thread ? `Park a thought for “${thread}”…` : 'Park a thought…'}
+            placeholder="Park a thought…"
             style={{ flex: 1, minWidth: 0 }}
           />
           <Button

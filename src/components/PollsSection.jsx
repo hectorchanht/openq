@@ -50,7 +50,7 @@ export const PollCreateModal = ({ isOpen, onClose, thread }) => {
           value={q}
           onChange={(e) => setQ(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) create(); }}
-          placeholder="Poll question — e.g. Which topic next?"
+          placeholder="e.g. Which topic next?"
           maxLength={140}
           data-autofocus
         />

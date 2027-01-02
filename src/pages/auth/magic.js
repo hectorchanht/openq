@@ -1,4 +1,5 @@
-import { Box, Heading, Spinner, Text, VStack } from "@chakra-ui/react";
+import { Box, Heading, Text, VStack } from "@chakra-ui/react";
+import { Spinner } from "@dawn-studio/components/react";
 import { useRouter } from "next/router";
 import React from "react";
 import Layout from "../../components/layout/Layout";
@@ -33,7 +34,7 @@ export default function MagicLanding() {
       <VStack spacing={4} py={16} textAlign="center">
         {state === "working" ? (
           <>
-            <Spinner size="lg" />
+            <Spinner style={{ width: 40, height: 40 }} />
             <Heading size="md">Signing you in…</Heading>
           </>
         ) : (

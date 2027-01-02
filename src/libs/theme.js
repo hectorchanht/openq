@@ -51,72 +51,11 @@ const theme = extendTheme({
     },
   },
   components: {
-    Button: {
-      baseStyle: {
-        borderRadius: 'xl',
-        fontWeight: 'semibold',
-      },
-      defaultProps: {
-        colorScheme: 'purple',
-      },
-    },
-    IconButton: {
-      baseStyle: {
-        borderRadius: 'xl',
-      },
-    },
-    Input: {
-      variants: {
-        filled: {
-          field: {
-            borderRadius: 'xl',
-            _focus: {
-              borderColor: 'purple.400',
-            },
-          },
-        },
-      },
-      defaultProps: {
-        variant: 'filled',
-      },
-    },
-    Textarea: {
-      variants: {
-        filled: {
-          borderRadius: 'xl',
-          _focus: {
-            borderColor: 'purple.400',
-          },
-        },
-      },
-      defaultProps: {
-        variant: 'filled',
-      },
-    },
-    Select: {
-      variants: {
-        filled: {
-          field: {
-            borderRadius: 'xl',
-          },
-        },
-      },
-      defaultProps: {
-        variant: 'filled',
-        size: 'sm',
-      },
-    },
     Card: {
       baseStyle: {
         container: {
           borderRadius: '2xl',
         },
-      },
-    },
-    Badge: {
-      baseStyle: {
-        borderRadius: 'md',
-        textTransform: 'none',
       },
     },
   },

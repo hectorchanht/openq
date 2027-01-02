@@ -62,7 +62,7 @@ def works_by_keyboard(page, opener, kind, first_field):
     dialog = page.locator(f"dialog.{kind}[open]")
     expect(dialog).to_be_visible(timeout=WAIT)
     if first_field:
-        expect(dialog.get_by_placeholder(first_field)).to_be_focused(timeout=WAIT)
+        expect(dialog.get_by_label(first_field, exact=True)).to_be_focused(timeout=WAIT)
     assert page.evaluate(INSIDE), "focus did not start inside"
     for key in ["Tab"] * 12 + ["Shift+Tab"] * 12:
         page.keyboard.press(key)
@@ -347,9 +347,9 @@ def run_theme(browser, theme):
     for name, opener, kind, field in [
         ("account dialog", "Sign in / your account", "dc-dialog", None),
         ("QR dialog", "QR join", "dc-dialog", None),
-        ("poll dialog", "New poll", "dc-dialog", "Poll question"),
+        ("poll dialog", "New poll", "dc-dialog", "Question"),
         ("merge dialog", "merge", "dc-dialog", None),
-        ("thought heap", "Thought heap", "dc-sheet", "Park a thought"),
+        ("thought heap", "Thought heap", "dc-sheet", "New thought"),
     ]:
         check(f"{theme}: {name}", lambda: works_by_keyboard(page, button(opener), kind, field))
 

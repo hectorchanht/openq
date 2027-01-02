@@ -64,7 +64,7 @@ def launch_poll(page):
     page.get_by_role("button", name=re.compile("Host tools")).click()
     page.get_by_role("button", name=re.compile("New poll")).click()
     dialog = page.get_by_role("dialog")
-    dialog.get_by_placeholder("Poll question").fill(POLL)
+    dialog.get_by_label("Question", exact=True).fill(POLL)
     dialog.get_by_placeholder("Option 1").fill("Red")
     dialog.get_by_placeholder("Option 2").fill("Blue")
     dialog.get_by_role("button", name=re.compile("Launch poll")).click()

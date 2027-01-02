@@ -183,7 +183,7 @@ const AddPost = () => {
         px={4}
         pb="calc(env(safe-area-inset-bottom, 0px) + 12px)"
         pt={6}
-        bgGradient="linear(to-t, #0b0b14 55%, transparent)"
+        bgGradient="linear(to-t, var(--color-bg) 55%, transparent)"
       >
         {/* px-4 + maxW 960px: aligns the composer with the page gutter */}
         <Box maxW="960px" mx="auto">

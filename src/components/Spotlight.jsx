@@ -27,6 +27,8 @@ const Spotlight = () => {
       transition={{ duration: 0.25 }}
     >
       <Box
+        data-theme="dark" /* this banner is dark in both themes */
+        color="gray.100"
         mb={4}
         p={4}
         borderRadius="2xl"

@@ -128,8 +128,8 @@ Relay 為 [openmic-relay](https://github.com/hectorchanht/openmic-relay)：以 C
 ## 技術
 
 - [Next.js](https://nextjs.org) 14 + React 18
-- [Chakra UI](https://chakra-ui.com) 元件（自訂、以深色為先的 glassmorphism 主題）
-- [@dawn-studio/components](https://www.npmjs.com/package/@dawn-studio/components) 提供 dialog、bottom sheet、switch 及 toast（顏色見 `src/styles/kit.css`）
+- [Chakra UI](https://chakra-ui.com) 版面（自訂、以深色為先的 glassmorphism 主題）
+- [@dawn-studio/components](https://www.npmjs.com/package/@dawn-studio/components) 提供所有控制項：button、field、badge、tooltip、dialog、toast（顏色見 `src/styles/kit.css`）
 - [Gun.js](https://gun.eco)（+ SEA 作用戶驗證）作去中心化儲存
 - [Jotai](https://jotai.org) 管理狀態
 - [Framer Motion](https://www.framer.com/motion/) 製作卡片動畫

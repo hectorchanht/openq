@@ -129,10 +129,10 @@ const AuthorsPanel = ({ thread, posts, votes, authors, mutedMap }) => {
                   setMyOnly(false);
                 }}
               >
-                <HStack spacing={2} minW={0}>
+                <HStack spacing={2} flex={1} minW={0}>
                   <AuthorAvatar id={r.id} />
-                  <VStack align="start" spacing={0} minW={0}>
-                    <Text fontSize="sm" fontWeight="semibold" isTruncated>
+                  <VStack align="start" spacing={0} flex={1} minW={0}>
+                    <Text fontSize="sm" fontWeight="semibold" maxW="100%" isTruncated>
                       {pseudonym(r.id)}
                     </Text>
                     <Text fontSize="xs" opacity={0.6}>
@@ -148,7 +148,7 @@ const AuthorsPanel = ({ thread, posts, votes, authors, mutedMap }) => {
                     e.stopPropagation();
                     setMutedAuthor(thread, r.id, !muted);
                   }}
-                  style={{ color: muted ? 'var(--dc-success)' : 'var(--dc-error)' }}
+                  style={{ flexShrink: 0, color: muted ? 'var(--dc-success)' : 'var(--dc-error)' }}
                 >
                   {muted ? 'Unmute' : 'Mute'}
                 </Button>

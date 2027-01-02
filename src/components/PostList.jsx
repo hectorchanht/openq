@@ -117,7 +117,7 @@ const QuestionCard = ({
             <AuthorAvatar id={authorId} title={name ? `asked by ${name}` : 'anonymous asker'} />
             {(isHost || isMine) && name && (
               <Tooltip text="Pseudonym — the app can't see who this really is">
-                <Text fontWeight="semibold" color={`${av.color}.300`}>
+                <Text fontWeight="semibold" color={`${av.color}.300`} _light={{ color: `${av.color}.700` }}>
                   {isHost ? name : 'you'}
                 </Text>
               </Tooltip>
@@ -149,33 +149,35 @@ const QuestionCard = ({
                 </Button>
               </Tooltip>
             )}
-            {/* Deep-link share — copies /<room>#q-<key> (see libs/url) */}
-            <Tooltip text="Copy link to this question">
-              <Button
-                iconOnly
-                variant="ghost"
-                size="sm"
-                aria-label="copy link to this question"
-                onClick={onShare}
-                style={{ flexShrink: 0, color: 'var(--dc-muted)' }}
-              >
-                <LinkIcon boxSize={3.5} />
-              </Button>
-            </Tooltip>
-            {/* Follow — sits at the row's end so it never shifts other content */}
-            <Tooltip text={followed ? 'Following — tap to unfollow' : 'Follow this question — get pinged when it\u2019s answered'}>
-              <Button
-                iconOnly
-                variant="ghost"
-                size="sm"
-                aria-label={followed ? 'unfollow this question' : 'follow this question'}
-                aria-pressed={followed}
-                onClick={onToggleFollow}
-                style={{ marginLeft: 'auto', flexShrink: 0, color: followed ? 'var(--dc-warning)' : 'var(--dc-muted)' }}
-              >
-                <BellIcon boxSize={4} />
-              </Button>
-            </Tooltip>
+            <HStack spacing={0} ml="auto">
+              {/* Deep-link share — copies /<room>#q-<key> (see libs/url) */}
+              <Tooltip text="Copy link to this question">
+                <Button
+                  iconOnly
+                  variant="ghost"
+                  size="sm"
+                  aria-label="copy link to this question"
+                  onClick={onShare}
+                  style={{ flexShrink: 0, color: 'var(--dc-muted)' }}
+                >
+                  <LinkIcon boxSize={3.5} />
+                </Button>
+              </Tooltip>
+              {/* Follow — sits at the row's end so it never shifts other content */}
+              <Tooltip text={followed ? 'Following — tap to unfollow' : 'Follow this question — get pinged when it\u2019s answered'}>
+                <Button
+                  iconOnly
+                  variant="ghost"
+                  size="sm"
+                  aria-label={followed ? 'unfollow this question' : 'follow this question'}
+                  aria-pressed={followed}
+                  onClick={onToggleFollow}
+                  style={{ flexShrink: 0, color: followed ? 'var(--dc-warning)' : 'var(--dc-muted)' }}
+                >
+                  <BellIcon boxSize={4} />
+                </Button>
+              </Tooltip>
+            </HStack>
           </HStack>
 
           <Text
@@ -216,7 +218,7 @@ const QuestionCard = ({
                         )}
                         <VStack align="start" spacing={0} flex={1} minW={0}>
                           {!isHostReply && (
-                            <Text fontSize="2xs" fontWeight="semibold" color={`${rav.color}.300`}>
+                            <Text fontSize="2xs" fontWeight="semibold" color={`${rav.color}.300`} _light={{ color: `${rav.color}.700` }}>
                               {r.by === mineId ? 'you' : pseudonym(r.by)}
                             </Text>
                           )}
