@@ -36,3 +36,4 @@ plans/
 
 # generated direct-upload staging (scripts/build-deploy-dist.mjs)
 /deploy-dist/
+__pycache__/
