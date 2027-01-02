@@ -3,7 +3,6 @@ import {
   Avatar,
   Badge,
   Box,
-  Button,
   Collapse,
   HStack,
   IconButton,
@@ -14,6 +13,7 @@ import {
   Tooltip,
   VStack,
 } from "@chakra-ui/react";
+import { Button } from "@dawn-studio/components/react";
 import { useAtom } from "jotai";
 import React from "react";
 import { avatarFor, downloadCSV, fmtCountdown, pseudonym, timeAgo } from "../libs/helpers";
@@ -67,12 +67,8 @@ const FilterTabs = () => {
       <HStack spacing={1} bg="whiteAlpha.100" p={1} borderRadius="xl" flexWrap="wrap">
         {tabs.map((t) => (
           <Button
+            variant={filter === t.id ? 'primary' : 'ghost'}
             key={t.id}
-            size="md"
-            minH="44px"
-            variant={filter === t.id ? 'solid' : 'ghost'}
-            colorScheme={filter === t.id ? 'purple' : 'gray'}
-            borderRadius="lg"
             onClick={() => setFilter(t.id)}
             aria-pressed={filter === t.id}
           >
@@ -82,11 +78,7 @@ const FilterTabs = () => {
       </HStack>
       <Tooltip label="Show only the questions you asked">
         <Button
-          size="md"
-          minH="44px"
-          variant={myOnly ? 'solid' : 'ghost'}
-          colorScheme={myOnly ? 'cyan' : 'gray'}
-          borderRadius="lg"
+          variant={myOnly ? 'primary' : 'ghost'}
           onClick={() => {
             setMyOnly(!myOnly);
             if (!myOnly) setAuthorFilter(null); // mutually exclusive with author filter
@@ -126,13 +118,7 @@ const AuthorsPanel = ({ thread, posts, votes, authors, mutedMap }) => {
 
   return (
     <Box>
-      <Button
-        size="sm"
-        variant="outline"
-        onClick={() => setOpen(!open)}
-        aria-expanded={open}
-        minH="40px"
-      >
+      <Button variant="outline" size="sm" onClick={() => setOpen(!open)} aria-expanded={open}>
         👥 Authors ({rows.length}) {open ? '▾' : '▸'}
       </Button>
       <Collapse in={open} animateOpacity>
@@ -173,14 +159,13 @@ const AuthorsPanel = ({ thread, posts, votes, authors, mutedMap }) => {
                   {muted && <Badge colorScheme="red">muted</Badge>}
                 </HStack>
                 <Button
-                  size="sm"
-                  minH="36px"
                   variant="outline"
-                  colorScheme={muted ? 'green' : 'red'}
+                  size="sm"
                   onClick={(e) => {
                     e.stopPropagation();
                     setMutedAuthor(thread, r.id, !muted);
                   }}
+                  style={{ color: muted ? 'var(--dc-success)' : 'var(--dc-error)' }}
                 >
                   {muted ? 'Unmute' : 'Mute'}
                 </Button>
@@ -412,8 +397,8 @@ const RoomHeader = () => {
                 maxLength={160}
               />
               <HStack>
-                <Button size="sm" colorScheme="purple" onClick={saveTitleDesc}>Save</Button>
-                <Button size="sm" variant="ghost" onClick={() => setEditing(false)}>Cancel</Button>
+                <Button variant="primary" size="sm" onClick={saveTitleDesc}>Save</Button>
+                <Button variant="ghost" size="sm" onClick={() => setEditing(false)}>Cancel</Button>
               </HStack>
             </VStack>
           ) : (
@@ -526,9 +511,8 @@ const RoomHeader = () => {
         <HStack spacing={2} flexWrap="wrap">
           <Tooltip label={density === 'compact' ? 'Switch to comfortable spacing' : 'Switch to compact spacing — fit more questions on screen'}>
             <Button
-              size="sm"
-              minH="40px"
               variant="outline"
+              size="sm"
               onClick={() => setDensity(density === 'compact' ? 'comfortable' : 'compact')}
               aria-pressed={density === 'compact'}
             >
@@ -536,34 +520,28 @@ const RoomHeader = () => {
             </Button>
           </Tooltip>
           <Tooltip label={notify.enabled ? 'Turn off new-question alerts' : 'Get a ping when a new question arrives'}>
-            <Button
-              size="sm"
-              minH="40px"
-              variant={notify.enabled ? 'solid' : 'outline'}
-              colorScheme={notify.enabled ? 'purple' : 'gray'}
-              leftIcon={<BellIcon />}
-              onClick={toggleNotify}
-            >
+            <Button variant={notify.enabled ? 'primary' : 'outline'} size="sm" onClick={toggleNotify}>
+              <BellIcon />
               {notify.enabled ? 'Alerts on' : 'Notify me'}
             </Button>
           </Tooltip>
           <ShareQR thread={thread} />
           <Tooltip label="Download all questions, votes, and poll results as a spreadsheet">
-            <Button size="sm" minH="40px" variant="outline" leftIcon={<DownloadIcon />} onClick={exportCSV}>
+            <Button variant="outline" size="sm" onClick={exportCSV}>
+              <DownloadIcon />
               📥 Export
             </Button>
           </Tooltip>
           <Tooltip label="Fullscreen projector view — shows the spotlighted question big and updates live as the host moves on">
-            <Button size="sm" minH="40px" variant="outline" leftIcon={<ExternalLinkIcon />} onClick={openPresent}>
+            <Button variant="outline" size="sm" onClick={openPresent}>
+              <ExternalLinkIcon />
               🎙 Present
             </Button>
           </Tooltip>
           {isHost && (
             <Button
+              variant={toolsOpen ? 'primary' : 'outline'}
               size="sm"
-              minH="40px"
-              variant={toolsOpen ? 'solid' : 'outline'}
-              colorScheme="purple"
               onClick={() => setToolsOpen(!toolsOpen)}
               aria-expanded={toolsOpen}
             >
@@ -572,9 +550,8 @@ const RoomHeader = () => {
           )}
           {!isHost && (
             <Button
-              size="sm"
-              minH="40px"
               variant="ghost"
+              size="sm"
               onClick={() => { setClaimOpen(!claimOpen); setKeyOpen(false); }}
             >
               🔑 Have a host key?
@@ -587,11 +564,10 @@ const RoomHeader = () => {
           <Collapse in={toolsOpen} animateOpacity>
             <VStack align="stretch" spacing={2} layerStyle="glass" p={3} borderRadius="xl">
               <Button
-                size="sm"
-                minH="44px"
-                justifyContent="flex-start"
                 variant="ghost"
+                size="sm"
                 onClick={() => setPollOpen(true)}
+                style={{ justifyContent: 'flex-start', textAlign: 'left' }}
               >
                 📊 New poll
                 <Text as="span" fontWeight="normal" opacity={0.6} fontSize="xs" ml={2}>
@@ -600,12 +576,10 @@ const RoomHeader = () => {
               </Button>
               {pending.length > 0 && (
                 <Button
-                  size="sm"
-                  minH="44px"
-                  justifyContent="flex-start"
                   variant="ghost"
-                  colorScheme="orange"
+                  size="sm"
                   onClick={() => setPendingOpen(!pendingOpen)}
+                  style={{ color: 'var(--dc-warning)', justifyContent: 'flex-start', textAlign: 'left' }}
                 >
                   ⏳ Review pending questions ({pending.length})
                 </Button>
@@ -646,31 +620,26 @@ const RoomHeader = () => {
                 />
               </HStack>
               <Button
-                size="sm"
-                minH="44px"
-                justifyContent="flex-start"
                 variant="ghost"
-                colorScheme={meta.moderated ? 'orange' : 'gray'}
+                size="sm"
                 onClick={() => updateMeta({ moderated: !meta.moderated })}
+                style={{ color: meta.moderated ? 'var(--dc-warning)' : undefined, justifyContent: 'flex-start', textAlign: 'left' }}
               >
                 🛡 {meta.moderated ? 'Pre-moderation on — tap to turn off' : 'Pre-moderation — approve questions before they go live'}
               </Button>
               <Button
-                size="sm"
-                minH="44px"
-                justifyContent="flex-start"
                 variant="ghost"
+                size="sm"
                 onClick={() => { setKeyOpen(!keyOpen); setClaimOpen(false); }}
+                style={{ justifyContent: 'flex-start', textAlign: 'left' }}
               >
                 🔑 Host key — save it or share with a co-host
               </Button>
               <Button
-                size="sm"
-                minH="44px"
-                justifyContent="flex-start"
                 variant="ghost"
-                colorScheme={closed ? 'green' : 'red'}
+                size="sm"
                 onClick={() => updateMeta({ closed: !closed })}
+                style={{ color: closed ? 'var(--dc-success)' : 'var(--dc-error)', justifyContent: 'flex-start', textAlign: 'left' }}
               >
                 {closed ? '🟢 Reopen queue' : '🔴 Close queue (read-only for everyone)'}
               </Button>
@@ -692,7 +661,7 @@ const RoomHeader = () => {
                   minW={0}
                   onFocus={(e) => e.target.select()}
                 />
-                <Button size="sm" minH="40px" onClick={copyHostKey} flexShrink={0}>
+                <Button size="sm" onClick={copyHostKey} style={{ flexShrink: 0 }}>
                   {copied ? 'Copied!' : 'Copy'}
                 </Button>
               </HStack>
@@ -721,7 +690,13 @@ const RoomHeader = () => {
                   minW={0}
                   onKeyDown={(e) => { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) doClaimHost(); }}
                 />
-                <Button size="sm" minH="40px" colorScheme="purple" onClick={doClaimHost} isDisabled={!claimDraft.trim()} flexShrink={0}>
+                <Button
+                  variant="primary"
+                  size="sm"
+                  onClick={doClaimHost}
+                  disabled={!claimDraft.trim()}
+                  style={{ flexShrink: 0 }}
+                >
                   Claim host
                 </Button>
               </HStack>
@@ -762,20 +737,18 @@ const RoomHeader = () => {
                   </Box>
                   <HStack flexShrink={0}>
                     <Button
+                      variant="primary"
                       size="sm"
-                      minH="40px"
-                      colorScheme="green"
                       onClick={() => doApprove(item.key, String(item.text))}
-                      isDisabled={readOnly}
+                      disabled={readOnly}
                     >
                       Approve
                     </Button>
                     <Button
-                      size="sm"
-                      minH="40px"
                       variant="outline"
-                      colorScheme="red"
+                      size="sm"
                       onClick={() => doReject(item.key)}
+                      style={{ color: 'var(--dc-error)' }}
                     >
                       Reject
                     </Button>

@@ -1,10 +1,5 @@
-import {
-  Box,
-  Button,
-  Text,
-  useDisclosure,
-  VStack,
-} from "@chakra-ui/react";
+import { Box, Text, useDisclosure, VStack } from "@chakra-ui/react";
+import { Button } from "@dawn-studio/components/react";
 import { QRCodeSVG } from "qrcode.react";
 import React from "react";
 import { track } from "../libs/analytics";
@@ -36,7 +31,12 @@ const ShareQR = ({ thread }) => {
 
   return (
     <>
-      <Button size="sm" minH="40px" variant="outline" onClick={() => { track('share_clicked', { source: 'qr_join' }); onOpen(); }} title="Show a QR code so the audience can join from their phones">
+      <Button
+        variant="outline"
+        size="sm"
+        onClick={() => { track('share_clicked', { source: 'qr_join' }); onOpen(); }}
+        title="Show a QR code so the audience can join from their phones"
+      >
         <Box as="span" mr={1}>▦</Box> QR join
       </Button>
 
@@ -48,7 +48,7 @@ const ShareQR = ({ thread }) => {
           <Text fontSize="sm" opacity={0.75} wordBreak="break-all" textAlign="center">
             {url}
           </Text>
-          <Button size="sm" variant="outline" onClick={copy}>
+          <Button variant="outline" size="sm" onClick={copy}>
             {copied ? "Copied!" : "Copy link"}
           </Button>
         </VStack>

@@ -1,8 +1,19 @@
 import { BellIcon, ChatIcon, CheckIcon, CloseIcon, DeleteIcon, LinkIcon, StarIcon, TriangleUpIcon, ViewIcon, WarningIcon } from "@chakra-ui/icons";
 import {
-  Avatar, Badge, Box, Button, Collapse, HStack, IconButton, Input, Skeleton, Text, Textarea,
-  Tooltip, VStack,
+  Avatar,
+  Badge,
+  Box,
+  Collapse,
+  HStack,
+  IconButton,
+  Input,
+  Skeleton,
+  Text,
+  Textarea,
+  Tooltip,
+  VStack,
 } from "@chakra-ui/react";
+import { Button } from "@dawn-studio/components/react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useAtom } from "jotai";
 import React from "react";
@@ -216,11 +227,10 @@ const QuestionCard = ({
           {replies && replies.length > 0 && (
             <Box>
               <Button
-                size="sm"
                 variant="ghost"
+                size="sm"
                 onClick={() => setThreadOpen(!threadOpen)}
                 aria-expanded={threadOpen}
-                px={1}
               >
                 💬 {replies.length} {replies.length === 1 ? 'reply' : 'replies'} {threadOpen ? '▾' : '▸'}
               </Button>
@@ -313,12 +323,8 @@ const QuestionCard = ({
                   </HStack>
                 ) : (
                   <Tooltip label={isHost ? "Reply as host — visible to everyone" : "Reply — join the discussion"}>
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      leftIcon={<ChatIcon />}
-                      onClick={() => setReplyOpen(true)}
-                    >
+                    <Button variant="ghost" size="sm" onClick={() => setReplyOpen(true)}>
+                      <ChatIcon />
                       Reply
                     </Button>
                   </Tooltip>
@@ -360,11 +366,7 @@ const QuestionCard = ({
                   </Tooltip>
                   {!orphanedMerge && (
                     <Tooltip label="Merge this duplicate into another question — its votes are added to the target">
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        onClick={onOpenMerge}
-                      >
+                      <Button variant="ghost" size="sm" onClick={onOpenMerge}>
                         🔀 Merge…
                       </Button>
                     </Tooltip>
@@ -399,10 +401,10 @@ const QuestionCard = ({
                   {orphanedMerge && (
                     <Tooltip label="This question was merged into a deleted one — unmerge to restore it">
                       <Button
-                        size="sm"
                         variant="outline"
-                        colorScheme="orange"
+                        size="sm"
                         onClick={() => onUnmerge(post.key)}
+                        style={{ color: 'var(--dc-warning)' }}
                       >
                         Unmerge
                       </Button>
@@ -455,14 +457,12 @@ const MergeModal = ({
           )}
           {filtered.map((c) => (
             <Button
-              key={c.key}
               variant="ghost"
-              justifyContent="flex-start"
+              key={c.key}
               h="auto"
               py={2}
-              whiteSpace="normal"
-              textAlign="left"
               onClick={() => { onPickTarget(c.key); onClose(); }}
+              style={{ justifyContent: 'flex-start', textAlign: 'left', whiteSpace: 'normal' }}
             >
               <VStack align="start" spacing={0} w="100%">
                 <Text fontSize="sm" noOfLines={2}>{String(c.text)}</Text>
@@ -487,7 +487,7 @@ const MergeModal = ({
                 <Text fontSize="sm" noOfLines={2}>{String(s.text)}</Text>
                 <Text fontSize="xs" opacity={0.6}>▲ {voteCountOf(s.key)} votes</Text>
               </VStack>
-              <Button size="sm" variant="outline" onClick={() => onUnmerge(s.key)}>
+              <Button variant="outline" size="sm" onClick={() => onUnmerge(s.key)}>
                 Unmerge
               </Button>
             </HStack>
@@ -834,7 +834,7 @@ const PostList = () => {
           emoji: '🔍',
           title: `No questions match “${q.slice(0, 40)}”`,
           body: 'Try a different keyword — or be the first to ask it.',
-          action: <Button size="sm" minH="44px" variant="outline" onClick={() => setSearch('')}>Clear search</Button>,
+          action: <Button variant="outline" size="sm" onClick={() => setSearch('')}>Clear search</Button>,
         }
       : myOnly
         ? {

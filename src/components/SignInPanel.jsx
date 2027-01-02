@@ -1,4 +1,5 @@
-import { Box, Button, HStack, Input, Text, VStack } from "@chakra-ui/react";
+import { Box, HStack, Input, Text, VStack } from "@chakra-ui/react";
+import { Button } from "@dawn-studio/components/react";
 import { useRouter } from "next/router";
 import React from "react";
 import {
@@ -32,9 +33,11 @@ const WhyEmailOnly = () => {
   return (
     <Box mb={2}>
       <Button
-        variant="link" size="xs" fontWeight="normal" opacity={0.55}
-        minH="36px" justifyContent="flex-start" px={0}
-        onClick={() => setOpen((v) => !v)} aria-expanded={open}
+        variant="link"
+        size="sm"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        style={{ paddingInline: 0, fontWeight: 'normal' }}
       >
         Why email only? {open ? "▴" : "▾"}
       </Button>
@@ -64,6 +67,7 @@ const SignInPanel = ({ bare = false }) => {
   const [aliases, setAliases] = React.useState([]);
   const [pageName, setPageName] = React.useState("");
   const [claimNote, setClaimNote] = React.useState("");
+  const [claiming, setClaiming] = React.useState(false);
 
   const loadAliases = React.useCallback(async () => {
     setAliases(await fetchMyAliases());
@@ -120,8 +124,11 @@ const SignInPanel = ({ bare = false }) => {
   };
 
   const doClaim = async () => {
+    if (claiming) return;
     setClaimNote("");
+    setClaiming(true);
     const r = await claimAlias(pageName);
+    setClaiming(false);
     if (r.ok) {
       setPageName("");
       await loadAliases();
@@ -177,12 +184,13 @@ const SignInPanel = ({ bare = false }) => {
                 onKeyDown={(e) => { if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229 && code.length === 6) submitCode(); }}
               />
               <Button
-                colorScheme="purple"
+                variant="primary"
                 onClick={() => submitCode()}
-                isDisabled={code.length !== 6 || phase === "checking"}
-                flexShrink={0}
+                loading={phase === "checking"}
+                disabled={code.length !== 6}
+                style={{ flexShrink: 0 }}
               >
-                {phase === "checking" ? "Checking…" : "Sign in"}
+                Sign in
               </Button>
             </HStack>
             <Text fontSize="xs" opacity={0.6} lineHeight="1.5">
@@ -207,12 +215,13 @@ const SignInPanel = ({ bare = false }) => {
                 onKeyDown={(e) => { if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229 && email.includes("@")) sendLink(); }}
               />
               <Button
-                colorScheme="purple"
+                variant="primary"
                 onClick={sendLink}
-                isDisabled={!email.includes("@") || phase === "sending"}
-                flexShrink={0}
+                loading={phase === "sending"}
+                disabled={!email.includes("@")}
+                style={{ flexShrink: 0 }}
               >
-                {phase === "sending" ? "Sending…" : "Email me a sign-in link"}
+                Email me a sign-in link
               </Button>
             </HStack>
             {note && <Text fontSize="xs" color="red.300">{note}</Text>}
@@ -228,7 +237,12 @@ const SignInPanel = ({ bare = false }) => {
         <Text fontSize="sm" fontWeight="bold" minW={0} isTruncated>
           🔑 Signed in as {user.email}
         </Text>
-        <Button size="xs" variant="ghost" color="red.300" onClick={doSignOut} flexShrink={0}>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={doSignOut}
+          style={{ flexShrink: 0, color: 'var(--dc-error)' }}
+        >
           Sign out
         </Button>
       </HStack>
@@ -237,7 +251,12 @@ const SignInPanel = ({ bare = false }) => {
           {aliases.map((a) => (
             <HStack key={a.alias} justifyContent="space-between">
               <Text fontSize="sm" minW={0} isTruncated>u/{a.alias}</Text>
-              <Button size="xs" colorScheme="purple" onClick={() => router.push(aliasPath(a.alias))} flexShrink={0}>
+              <Button
+                variant="primary"
+                size="sm"
+                onClick={() => router.push(aliasPath(a.alias))}
+                style={{ flexShrink: 0 }}
+              >
                 Open my page
               </Button>
             </HStack>
@@ -256,11 +275,11 @@ const SignInPanel = ({ bare = false }) => {
           onKeyDown={(e) => { if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229 && pageName.trim().length >= 2) doClaim(); }}
         />
         <Button
-          colorScheme="purple"
           variant="outline"
           onClick={doClaim}
-          isDisabled={pageName.trim().length < 2}
-          flexShrink={0}
+          loading={claiming}
+          disabled={pageName.trim().length < 2}
+          style={{ flexShrink: 0 }}
         >
           Claim page
         </Button>

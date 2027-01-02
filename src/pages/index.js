@@ -1,4 +1,5 @@
-import { Box, Button, Heading, HStack, SimpleGrid, Text, VStack } from "@chakra-ui/react";
+import { Box, Heading, HStack, SimpleGrid, Text, VStack } from "@chakra-ui/react";
+import { Button } from "@dawn-studio/components/react";
 import { motion } from "framer-motion";
 import { useAtom } from "jotai";
 import { useRouter } from 'next/router';
@@ -42,21 +43,14 @@ const Hero = () => (
         best to the front. No signup, no app.
       </Text>
       <Button
+        variant="primary"
         size="lg"
-        colorScheme="purple"
         onClick={() => {
           const input = document.querySelector('header input');
           if (input) input.focus();
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }}
-        boxShadow="0 8px 30px rgba(139,92,246,0.4)"
-        mb={10}
-        /* wrap-friendly: long label must never force horizontal overflow */
-        whiteSpace="normal"
-        textAlign="center"
-        maxW="100%"
-        h="auto"
-        py={4}
+        style={{ marginBottom: 40, paddingBlock: 12 }}
       >
         🚀 Open the Q — it takes 10 seconds
       </Button>

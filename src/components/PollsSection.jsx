@@ -1,8 +1,16 @@
 import { CheckIcon, CloseIcon, DeleteIcon, LockIcon } from "@chakra-ui/icons";
 import {
-  Badge, Box, Button, Collapse, HStack, IconButton, Input, Text, Tooltip,
+  Badge,
+  Box,
+  Collapse,
+  HStack,
+  IconButton,
+  Input,
+  Text,
+  Tooltip,
   VStack,
 } from "@chakra-ui/react";
+import { Button } from "@dawn-studio/components/react";
 import { motion } from "framer-motion";
 import { useAtom } from "jotai";
 import React from "react";
@@ -90,10 +98,10 @@ export const PollCreateModal = ({ isOpen, onClose, thread }) => {
         ))}
         {options.length < 6 && (
           <Button
-            size="sm"
             variant="ghost"
-            alignSelf="flex-start"
+            size="sm"
             onClick={() => setOptions((prev) => [...prev, ''])}
+            style={{ alignSelf: 'flex-start' }}
           >
             + Add option ({options.length}/6)
           </Button>
@@ -101,7 +109,7 @@ export const PollCreateModal = ({ isOpen, onClose, thread }) => {
         <Text fontSize="xs" opacity={0.6}>
           Single choice — one vote per person, changeable while the poll is open.
         </Text>
-        <Button colorScheme="purple" onClick={create}>
+        <Button variant="primary" onClick={create}>
           Launch poll 🚀
         </Button>
       </VStack>
@@ -145,7 +153,7 @@ const PollCard = ({ thread, poll, isHost, readOnly }) => {
         {isHost && (
           <HStack spacing={1} ml="auto">
             <Tooltip label={poll.closed ? 'Reopen poll' : 'Close poll — freeze results'}>
-              <Button size="sm" minH="36px" variant="ghost" onClick={doCloseToggle}>
+              <Button variant="ghost" size="sm" onClick={doCloseToggle}>
                 {poll.closed ? 'Reopen' : 'Close'}
               </Button>
             </Tooltip>
@@ -248,12 +256,11 @@ const PollsSection = () => {
   return (
     <Box mb={4}>
       <Button
-        size="sm"
         variant="ghost"
+        size="sm"
         onClick={() => setOpen(!open)}
         aria-expanded={open}
-        mb={2}
-        fontWeight="bold"
+        style={{ marginBottom: '8px', fontWeight: 'bold' }}
       >
         📊 Polls ({polls.length}) {open ? '▾' : '▸'}
       </Button>

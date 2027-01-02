@@ -1,4 +1,5 @@
-import { Box, Button, Text } from "@chakra-ui/react";
+import { Box, Text } from "@chakra-ui/react";
+import { Button } from "@dawn-studio/components/react";
 import React from "react";
 import { track } from "../../libs/analytics";
 import {
@@ -8,12 +9,10 @@ import {
   visibleReferralLinks,
 } from "../../libs/sponsored";
 
-const pillProps = {
-  size: "xs",
-  fontSize: "11px",
-  borderRadius: "full",
-  fontWeight: "semibold",
+const pillStyle = {
+  borderRadius: 999,
   flexShrink: 0, // never clip a button — scroll the row instead
+  fontSize: "0.8125rem",
   whiteSpace: "nowrap",
 };
 
@@ -72,15 +71,12 @@ const SponsoredStrip = () => {
 
       {jar.url && (
         <Button
-          as="a"
           href={jar.url}
           target="_blank"
           rel="noopener"
-          bg={jar.bg}
-          color={jar.color}
-          _hover={{ bg: jar.bg, opacity: 0.85 }}
           onClick={() => track('tip_jar_opened', { location: 'sponsored_strip' })}
-          {...pillProps}
+          size="sm"
+          style={{ ...pillStyle, backgroundColor: jar.bg, color: jar.color }}
         >
           {jar.label}
         </Button>
@@ -89,14 +85,11 @@ const SponsoredStrip = () => {
       {referrals.map(({ id, label, url, bg, color }) => (
         <Button
           key={id}
-          as="a"
           href={url}
           target="_blank"
           rel="noopener sponsored"
-          bg={bg}
-          color={color}
-          _hover={{ opacity: 0.85 }}
-          {...pillProps}
+          size="sm"
+          style={{ ...pillStyle, backgroundColor: bg, color }}
         >
           {label}
         </Button>

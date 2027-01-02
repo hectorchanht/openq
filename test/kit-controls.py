@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-"""Failing-if-broken: the dialogs, sheet, switch and toasts come from
-@dawn-studio/components and can be worked by keyboard on a 320px phone.
+"""Failing-if-broken: the app's controls come from @dawn-studio/components and
+can be worked by keyboard on a 320px phone.
 
 In each theme a host opens every dialog of a queue. Focus must start inside
 (on the field to fill in, where there is one), Tab must stay inside, Escape and
 a press outside must close it, and focus must return to the button that opened
 it. A toast must leave the composer free, and show over an open dialog. The switch
-must follow the app's accent colour when that changes.
+must follow the app's accent colour when that changes. The CONTROLS at the end
+each check one kind of control in the same way (.eslintrc.json refuses the Chakra
+ones in the source).
 
 The relay is this script and every other outside request is blocked, so it
 runs against localhost only.
@@ -21,6 +23,7 @@ Exit code 0 = contract holds; 1 = broken (each failed check printed).
 import re
 import sys
 import uuid
+from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import urlparse
 
 from playwright.sync_api import Error, expect, sync_playwright
@@ -48,7 +51,7 @@ def check(name, action):
         print(f"ok   {name}", flush=True)
     except (Error, AssertionError) as e:
         failed.append(name)
-        print(f"FAIL {name}: {str(e).strip().splitlines()[0]}", flush=True)
+        print(f"FAIL {name}: {' | '.join(str(e).strip().splitlines()[:3])}", flush=True)
 
 
 def works_by_keyboard(page, opener, kind, first_field):
@@ -73,6 +76,46 @@ def works_by_keyboard(page, opener, kind, first_field):
     expect(dialog).to_have_count(0, timeout=WAIT)
 
 
+def set_accent(page, colour):
+    page.evaluate("(c) => document.documentElement.style.setProperty('--color-primary', c)", colour)
+
+
+def nothing_hangs_out(page):
+    out = page.evaluate("""() => [...document.querySelectorAll('button, a.dc-btn, input, select, textarea, .dc-badge')]
+      .filter((el) => el.checkVisibility() && !el.closest('[aria-label="Sponsored links"]'))
+      .filter((el) => { const r = el.getBoundingClientRect(); return r.left < 0 || r.right > innerWidth; })
+      .map((el) => el.getAttribute('aria-label') || el.textContent || el.placeholder)""")
+    assert not out, f"off the phone's side: {out}"
+
+
+def buttons(page, theme):
+    """Tall enough, inside the phone, in the accent, and busy while they send."""
+    nothing_hangs_out(page)
+    expect(page.get_by_role("button", name="🎙 Present", exact=True)).to_have_class(re.compile("dc-btn"))
+    low = page.evaluate("""() => [...document.querySelectorAll('.dc-btn:not(.dc-btn--icon)')]
+      .filter((el) => el.checkVisibility() && el.offsetHeight < 40).map((el) => el.textContent)""")
+    assert not low, f"under 40px: {low}"
+    chosen = page.locator("[aria-pressed=true]", has_text="Open")
+    set_accent(page, "rgb(0, 100, 0)")
+    expect(chosen).to_have_css("background-color", "rgb(0, 100, 0)")
+
+    page.goto(f"{BASE}/settings.html", wait_until="load")
+    held = []
+    page.route("**/api/verify-tip", held.append)
+    page.get_by_placeholder("Gumroad license key").fill("PW-KEY")
+    verify = page.get_by_role("button", name="Verify")
+    verify.click()
+    expect(verify).to_have_attribute("aria-busy", "true")
+    expect(verify).to_be_disabled()
+    expect(verify.locator(".dc-spinner")).to_be_visible()
+    held[0].fulfill(json={"ok": False})
+    expect(verify).to_be_enabled()
+    assert len(held) == 1, "sent twice"
+
+
+CONTROLS = [buttons]
+
+
 def run_theme(browser, theme):
     page = join(browser, [], f"{BASE}/")
     page.set_default_timeout(WAIT)
@@ -82,7 +125,8 @@ def run_theme(browser, theme):
           localStorage.setItem('chakra-ui-color-mode', t);
           localStorage.setItem('dawn_supporter', '1');
         }""", theme)
-    page.goto(f"{BASE}/pwkit{uuid.uuid4().hex[:12]}", wait_until="load")
+    room = f"{BASE}/pwkit{uuid.uuid4().hex[:12]}"
+    page.goto(room, wait_until="load")
     page.get_by_role("button", name="Open queue").click(timeout=20000)
     page.get_by_role("button", name=re.compile("Host tools")).click()
     ask(page, "PW first question")
@@ -130,17 +174,26 @@ def run_theme(browser, theme):
         control.press("Space")
         expect(control).to_have_attribute("aria-checked", "true")
         assert page.evaluate("localStorage.getItem('dawn_sponsored_hidden')"), "not saved"
-        page.evaluate("document.documentElement.style.setProperty('--color-primary', 'rgb(0, 128, 0)')")
+        set_accent(page, "rgb(0, 128, 0)")
         expect(control).to_have_css("background-color", "rgb(0, 128, 0)")
 
     check(f"{theme}: the switch saves, and follows a changed accent", switch)
+
+    for control in CONTROLS:
+        page.goto(room, wait_until="load")
+        page.get_by_role("button", name=re.compile("Host tools")).click(timeout=20000)
+        check(f"{theme}: {control.__name__}", lambda: control(page, theme))
     page.context.close()
 
 
-with sync_playwright() as pw:
-    browser = pw.chromium.launch()
-    for theme in ("dark", "light"):
+def run(theme):
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch()
         run_theme(browser, theme)
-    browser.close()
+        browser.close()
+
+
+with ThreadPoolExecutor() as themes:  # side by side, each with its own browser
+    list(themes.map(run, ("dark", "light")))
 
 sys.exit(1 if failed else 0)

@@ -1,4 +1,5 @@
-import { Box, Button, HStack, Select, Text, VStack } from "@chakra-ui/react";
+import { Box, HStack, Select, Text, VStack } from "@chakra-ui/react";
+import { Button } from "@dawn-studio/components/react";
 import { useAtom } from "jotai";
 import React from "react";
 import { track } from "../libs/analytics";
@@ -34,7 +35,7 @@ const FirstRunHint = ({ thread, voteBudget }) => {
             {' · '}park half-formed thoughts with <Text as="b">🧠 Heap</Text> so you don&apos;t forget them.
           </Text>
         </VStack>
-        <Button size="sm" minH="44px" variant="ghost" onClick={dismiss} flexShrink={0}>
+        <Button variant="ghost" size="sm" onClick={dismiss} style={{ flexShrink: 0 }}>
           Got it
         </Button>
       </HStack>
@@ -79,10 +80,10 @@ const ThreadMeta = () => {
               <option key={o.label} value={o.ms}>{o.label}</option>
             ))}
           </Select>
-          <Button colorScheme="purple" minH="44px" onClick={openQueue}>
+          <Button variant="primary" onClick={openQueue}>
             Open queue
           </Button>
-          <Button variant="ghost" minH="44px" onClick={() => setDismissed(true)}>
+          <Button variant="ghost" onClick={() => setDismissed(true)}>
             Later
           </Button>
         </HStack>

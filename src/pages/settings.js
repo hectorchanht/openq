@@ -1,7 +1,6 @@
 import { CopyIcon } from "@chakra-ui/icons";
 import {
   Box,
-  Button,
   FormControl,
   Heading,
   HStack,
@@ -10,7 +9,7 @@ import {
   Text,
   VStack,
 } from "@chakra-ui/react";
-import { Switch } from "@dawn-studio/components/react";
+import { Button, Switch } from "@dawn-studio/components/react";
 import Head from "next/head";
 import React from "react";
 import { track } from "../libs/analytics";
@@ -157,7 +156,7 @@ const SupporterSection = () => {
             <Input
               value={key}
               onChange={(e) => setKey(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && verify()}
+              onKeyDown={(e) => e.key === "Enter" && !busy && key.trim() && verify()}
               placeholder="Gumroad license key"
               size="md"
               autoComplete="off"
@@ -185,12 +184,7 @@ const SupporterSection = () => {
           </Text>
         )}
         <HStack spacing={4} align="center">
-          <Button
-            colorScheme="purple"
-            onClick={verify}
-            isLoading={busy}
-            isDisabled={!key.trim() || busy}
-          >
+          <Button variant="primary" onClick={verify} loading={busy} disabled={!key.trim()}>
             {verified ? "Verify again" : "Verify"}
           </Button>
         </HStack>

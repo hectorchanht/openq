@@ -1,8 +1,16 @@
 import { CheckIcon, CloseIcon, DeleteIcon, EditIcon } from "@chakra-ui/icons";
 import {
-  Badge, Box, Button, HStack, IconButton, Input, Text, Textarea,
-  useDisclosure, VStack,
+  Badge,
+  Box,
+  HStack,
+  IconButton,
+  Input,
+  Text,
+  Textarea,
+  useDisclosure,
+  VStack,
 } from "@chakra-ui/react";
+import { Button } from "@dawn-studio/components/react";
 import { useAtom } from "jotai";
 import { useRouter } from "next/router";
 import React from "react";
@@ -52,10 +60,11 @@ const HeapItem = ({ item, onPromote, onUpdate, onDelete }) => {
             autoFocus
           />
           <HStack spacing={2} justifyContent="flex-end">
-            <Button size="sm" variant="ghost" onClick={() => setEditing(false)}>
+            <Button variant="ghost" size="sm" onClick={() => setEditing(false)}>
               Cancel
             </Button>
-            <Button size="sm" colorScheme="purple" leftIcon={<CheckIcon />} onClick={saveEdit}>
+            <Button variant="primary" size="sm" onClick={saveEdit}>
+              <CheckIcon />
               Save
             </Button>
           </HStack>
@@ -67,11 +76,11 @@ const HeapItem = ({ item, onPromote, onUpdate, onDelete }) => {
           </Text>
           <HStack spacing={2} flexWrap="wrap">
             <Button
+              variant="primary"
               size="sm"
-              colorScheme="purple"
               onClick={() => onPromote(item)}
               title="Load into the queue composer as a draft (not posted yet)"
-              flexShrink={0}
+              style={{ flexShrink: 0 }}
             >
               → Question
             </Button>
@@ -164,15 +173,13 @@ const ThoughtHeapButton = () => {
     <>
       <Box position="relative" flexShrink={0}>
         <Button
-          size="sm"
           variant="ghost"
-          minH="44px"
-          px={2}
-          leftIcon={<Text fontSize="lg" lineHeight={1}>🧠</Text>}
+          size="sm"
           aria-label="Thought heap — park a thought before you forget it"
           title="🧠 Thought heap — your private scratchpad (stays on this device)"
           onClick={onOpen}
         >
+          <Text fontSize="lg" lineHeight={1}>🧠</Text>
           Heap
         </Button>
         {items.length > 0 && (
@@ -213,12 +220,11 @@ const ThoughtHeapButton = () => {
             minW={0}
           />
           <Button
-            colorScheme="purple"
+            variant="primary"
             onClick={park}
-            isDisabled={!capture.trim()}
-            flexShrink={0}
-            minH="44px"
+            disabled={!capture.trim()}
             aria-label="Park this thought"
+            style={{ flexShrink: 0 }}
           >
             Park
           </Button>
@@ -251,13 +257,8 @@ const ThoughtHeapButton = () => {
 
         {items.length > 0 && (
           <Box textAlign="center">
-            <Button
-              size="sm"
-              variant="ghost"
-              colorScheme="red"
-              leftIcon={<CloseIcon />}
-              onClick={clearAll}
-            >
+            <Button variant="ghost" size="sm" onClick={clearAll} style={{ color: 'var(--dc-error)' }}>
+              <CloseIcon />
               Clear all ({items.length})
             </Button>
           </Box>
