@@ -6,10 +6,9 @@ import {
   HStack,
   Skeleton,
   Text,
-  Tooltip,
   VStack,
 } from "@chakra-ui/react";
-import { Badge, Button, Field, Search } from "@dawn-studio/components/react";
+import { Badge, Button, Field, Search, Tooltip } from "@dawn-studio/components/react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useAtom } from "jotai";
 import React from "react";
@@ -97,7 +96,7 @@ const QuestionCard = ({
       <HStack align="flex-start" spacing={3}>
         {thread && (
           <VStack spacing={1} minW={compact ? '44px' : '48px'} pt={compact ? 0 : 1}>
-            <Tooltip label={voteLabel}>
+            <Tooltip text={voteLabel}>
               <Button
                 iconOnly
                 variant={voted ? 'primary' : 'outline'}
@@ -129,7 +128,7 @@ const QuestionCard = ({
               title={name ? `asked by ${name}` : 'anonymous asker'}
             />
             {(isHost || isMine) && name && (
-              <Tooltip label="Pseudonym — the app can't see who this really is">
+              <Tooltip text="Pseudonym — the app can't see who this really is">
                 <Text fontWeight="semibold" color={`${av.color}.300`}>
                   {isHost ? name : 'you'}
                 </Text>
@@ -156,14 +155,14 @@ const QuestionCard = ({
               <Badge tone="warning">merged into a deleted question</Badge>
             )}
             {mergedCount > 0 && isHost && (
-              <Tooltip label="This question includes votes from merged duplicates — click to manage">
+              <Tooltip text="This question includes votes from merged duplicates — click to manage">
                 <Button variant="outline" size="sm" onClick={onOpenManageMerged}>
                   🔀 +{mergedCount} merged
                 </Button>
               </Tooltip>
             )}
             {/* Deep-link share — copies /<room>#q-<key> (see libs/url) */}
-            <Tooltip label="Copy link to this question">
+            <Tooltip text="Copy link to this question">
               <Button
                 iconOnly
                 variant="ghost"
@@ -176,7 +175,7 @@ const QuestionCard = ({
               </Button>
             </Tooltip>
             {/* Follow — sits at the row's end so it never shifts other content */}
-            <Tooltip label={followed ? 'Following — tap to unfollow' : 'Follow this question — get pinged when it\u2019s answered'}>
+            <Tooltip text={followed ? 'Following — tap to unfollow' : 'Follow this question — get pinged when it\u2019s answered'}>
               <Button
                 iconOnly
                 variant="ghost"
@@ -308,7 +307,7 @@ const QuestionCard = ({
                     </VStack>
                   </HStack>
                 ) : (
-                  <Tooltip label={isHost ? "Reply as host — visible to everyone" : "Reply — join the discussion"}>
+                  <Tooltip text={isHost ? "Reply as host — visible to everyone" : "Reply — join the discussion"}>
                     <Button variant="ghost" size="sm" onClick={() => setReplyOpen(true)}>
                       <ChatIcon />
                       Reply
@@ -317,7 +316,7 @@ const QuestionCard = ({
                 )
               )}
               {!isHost && !readOnly && (
-                <Tooltip label="Flag as inappropriate (3 flags hides it)">
+                <Tooltip text="Flag as inappropriate (3 flags hides it)">
                   <Button
                     iconOnly
                     variant="ghost"
@@ -332,7 +331,7 @@ const QuestionCard = ({
               )}
               {isHost && (
                 <>
-                  <Tooltip label={answered ? 'Mark as unanswered' : 'Mark as answered'}>
+                  <Tooltip text={answered ? 'Mark as unanswered' : 'Mark as answered'}>
                     <Button
                       iconOnly
                       variant="ghost"
@@ -344,7 +343,7 @@ const QuestionCard = ({
                       <CheckIcon />
                     </Button>
                   </Tooltip>
-                  <Tooltip label={spotlighted ? 'Remove from spotlight' : 'Spotlight — now discussing'}>
+                  <Tooltip text={spotlighted ? 'Remove from spotlight' : 'Spotlight — now discussing'}>
                     <Button
                       iconOnly
                       variant="ghost"
@@ -357,13 +356,13 @@ const QuestionCard = ({
                     </Button>
                   </Tooltip>
                   {!orphanedMerge && (
-                    <Tooltip label="Merge this duplicate into another question — its votes are added to the target">
+                    <Tooltip text="Merge this duplicate into another question — its votes are added to the target">
                       <Button variant="ghost" size="sm" onClick={onOpenMerge}>
                         🔀 Merge…
                       </Button>
                     </Tooltip>
                   )}
-                  <Tooltip label={hidden ? 'Unhide' : 'Hide from audience'}>
+                  <Tooltip text={hidden ? 'Unhide' : 'Hide from audience'}>
                     <Button
                       iconOnly
                       variant="ghost"
@@ -375,7 +374,7 @@ const QuestionCard = ({
                       <WarningIcon />
                     </Button>
                   </Tooltip>
-                  <Tooltip label={pinned ? 'Unpin' : 'Pin to top'}>
+                  <Tooltip text={pinned ? 'Unpin' : 'Pin to top'}>
                     <Button
                       iconOnly
                       variant="ghost"
@@ -387,7 +386,7 @@ const QuestionCard = ({
                       <StarIcon />
                     </Button>
                   </Tooltip>
-                  <Tooltip label="Delete question">
+                  <Tooltip text="Delete question">
                     <Button
                       iconOnly
                       variant="ghost"
@@ -400,7 +399,7 @@ const QuestionCard = ({
                     </Button>
                   </Tooltip>
                   {orphanedMerge && (
-                    <Tooltip label="This question was merged into a deleted one — unmerge to restore it">
+                    <Tooltip text="This question was merged into a deleted one — unmerge to restore it">
                       <Button
                         variant="outline"
                         size="sm"

@@ -76,8 +76,9 @@ const Header = () => {
 
   React.useEffect(() => {
     function handleKeyDown(e) {
-      // Escape in an open dialog closes the dialog, not the queue
-      if (e.key === 'Escape' && (thread || alias) && !document.querySelector('dialog[open]')) {
+      // Escape closes what is open on top (a dialog, a tooltip), not the queue
+      if (e.key === 'Escape' && !e.defaultPrevented && (thread || alias)
+        && !document.querySelector('dialog[open], .dc-tooltip:popover-open')) {
         exitThread()
       }
     }

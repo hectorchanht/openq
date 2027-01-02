@@ -242,8 +242,30 @@ def badges(page, theme):
     card.get_by_label("toggle answered").click()
 
 
+def tooltips(page, theme):
+    """Shown by keyboard and by mouse, inside the phone; Escape hides it and keeps the queue."""
+    url = page.url
+    pin = question(page, "PW first").get_by_label("toggle pin")
+    tip = page.locator(".dc-tooltip:popover-open", has_text="Pin to top")
+    question(page, "PW first").get_by_label("toggle hidden").focus()
+    page.keyboard.press("Tab")
+    expect(pin).to_be_focused()
+    expect(tip).to_be_visible()
+    box = tip.bounding_box()
+    assert box["x"] >= 0 and box["x"] + box["width"] <= 320, f"off the phone: {box}"
+    described = pin.evaluate("(el) => document.getElementById(el.getAttribute('aria-describedby'))?.textContent")
+    assert described == "Pin to top", f"a screen reader hears {described!r}"
+    page.keyboard.press("Escape")
+    expect(tip).to_have_count(0)
+    assert page.url == url, "Escape left the queue"
+    pin.hover()
+    expect(tip).to_be_visible()
+    page.mouse.move(0, 0)
+    expect(tip).to_have_count(0)
+
+
 expect.set_options(timeout=10000)
-CONTROLS = [buttons, icon_buttons, inputs, textareas, selects, badges]
+CONTROLS = [buttons, icon_buttons, inputs, textareas, selects, badges, tooltips]
 
 
 def run_theme(browser, theme):

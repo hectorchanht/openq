@@ -6,10 +6,9 @@ import {
   HStack,
   Skeleton,
   Text,
-  Tooltip,
   VStack,
 } from "@chakra-ui/react";
-import { Badge, Button, Field, Search } from "@dawn-studio/components/react";
+import { Badge, Button, Field, Search, Tooltip } from "@dawn-studio/components/react";
 import { useAtom } from "jotai";
 import React from "react";
 import { avatarFor, downloadCSV, fmtCountdown, pseudonym, timeAgo } from "../libs/helpers";
@@ -72,7 +71,7 @@ const FilterTabs = () => {
           </Button>
         ))}
       </HStack>
-      <Tooltip label="Show only the questions you asked">
+      <Tooltip text="Show only the questions you asked">
         <Button
           variant={myOnly ? 'primary' : 'ghost'}
           onClick={() => {
@@ -425,7 +424,7 @@ const RoomHeader = () => {
                 )}
               </Box>
               {isHost && (
-                <Tooltip label="Edit queue title & description">
+                <Tooltip text="Edit queue title & description">
                   <Button
                     iconOnly
                     variant="ghost"
@@ -467,7 +466,7 @@ const RoomHeader = () => {
             <Badge tone="accent">host reviews questions before they go live</Badge>
           )}
           {voteBudget > 0 ? (
-            <Tooltip label={votesLeft <= 0 ? 'You\'ve used all your votes — retract one to get it back' : 'Tapping ▲ spends one vote — retracting refunds it'}>
+            <Tooltip text={votesLeft <= 0 ? 'You\'ve used all your votes — retract one to get it back' : 'Tapping ▲ spends one vote — retracting refunds it'}>
               <Badge tone={votesLeft <= 0 ? 'error' : 'info'}>
                 {votesLeft} of {voteBudget} votes left
               </Badge>
@@ -502,7 +501,7 @@ const RoomHeader = () => {
 
         {/* Audience actions — the few things everyone needs */}
         <HStack spacing={2} flexWrap="wrap">
-          <Tooltip label={density === 'compact' ? 'Switch to comfortable spacing' : 'Switch to compact spacing — fit more questions on screen'}>
+          <Tooltip text={density === 'compact' ? 'Switch to comfortable spacing' : 'Switch to compact spacing — fit more questions on screen'}>
             <Button
               variant="outline"
               size="sm"
@@ -512,20 +511,20 @@ const RoomHeader = () => {
               {density === 'compact' ? '↕️ Comfortable' : '↕️ Compact'}
             </Button>
           </Tooltip>
-          <Tooltip label={notify.enabled ? 'Turn off new-question alerts' : 'Get a ping when a new question arrives'}>
+          <Tooltip text={notify.enabled ? 'Turn off new-question alerts' : 'Get a ping when a new question arrives'}>
             <Button variant={notify.enabled ? 'primary' : 'outline'} size="sm" onClick={toggleNotify}>
               <BellIcon />
               {notify.enabled ? 'Alerts on' : 'Notify me'}
             </Button>
           </Tooltip>
           <ShareQR thread={thread} />
-          <Tooltip label="Download all questions, votes, and poll results as a spreadsheet">
+          <Tooltip text="Download all questions, votes, and poll results as a spreadsheet">
             <Button variant="outline" size="sm" onClick={exportCSV}>
               <DownloadIcon />
               📥 Export
             </Button>
           </Tooltip>
-          <Tooltip label="Fullscreen projector view — shows the spotlighted question big and updates live as the host moves on">
+          <Tooltip text="Fullscreen projector view — shows the spotlighted question big and updates live as the host moves on">
             <Button variant="outline" size="sm" onClick={openPresent}>
               <ExternalLinkIcon />
               🎙 Present

@@ -1,6 +1,6 @@
 import { CheckIcon, CloseIcon, DeleteIcon, LockIcon } from "@chakra-ui/icons";
-import { Box, Collapse, HStack, Text, Tooltip, VStack } from "@chakra-ui/react";
-import { Badge, Button, Field } from "@dawn-studio/components/react";
+import { Box, Collapse, HStack, Text, VStack } from "@chakra-ui/react";
+import { Badge, Button, Field, Tooltip } from "@dawn-studio/components/react";
 import { motion } from "framer-motion";
 import { useAtom } from "jotai";
 import React from "react";
@@ -146,12 +146,12 @@ const PollCard = ({ thread, poll, isHost, readOnly }) => {
         <Text opacity={0.6}>· {poll.total} vote{poll.total !== 1 ? 's' : ''}</Text>
         {isHost && (
           <HStack spacing={1} ml="auto">
-            <Tooltip label={poll.closed ? 'Reopen poll' : 'Close poll — freeze results'}>
+            <Tooltip text={poll.closed ? 'Reopen poll' : 'Close poll — freeze results'}>
               <Button variant="ghost" size="sm" onClick={doCloseToggle}>
                 {poll.closed ? 'Reopen' : 'Close'}
               </Button>
             </Tooltip>
-            <Tooltip label="Delete poll">
+            <Tooltip text="Delete poll">
               <Button
                 iconOnly
                 variant="ghost"
