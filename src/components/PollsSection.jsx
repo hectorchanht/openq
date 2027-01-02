@@ -4,12 +4,11 @@ import {
   Box,
   Collapse,
   HStack,
-  Input,
   Text,
   Tooltip,
   VStack,
 } from "@chakra-ui/react";
-import { Button } from "@dawn-studio/components/react";
+import { Button, Field } from "@dawn-studio/components/react";
 import { motion } from "framer-motion";
 import { useAtom } from "jotai";
 import React from "react";
@@ -54,7 +53,8 @@ export const PollCreateModal = ({ isOpen, onClose, thread }) => {
   return (
     <AppDialog isOpen={isOpen} onClose={onClose} title="📊 New poll">
       <VStack align="stretch" spacing={3}>
-        <Input
+        <Field
+          label="Question"
           value={q}
           onChange={(e) => setQ(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) create(); }}
@@ -63,8 +63,9 @@ export const PollCreateModal = ({ isOpen, onClose, thread }) => {
           data-autofocus
         />
         {options.map((o, i) => (
-          <HStack key={i} spacing={2}>
-            <Input
+          <HStack key={i} spacing={2} align="flex-end">
+            <Field
+              label={`Option ${i + 1}`}
               value={o}
               onChange={(e) => setOpt(i, e.target.value)}
               ref={(el) => (optRefs.current[i] = el)}
@@ -80,13 +81,13 @@ export const PollCreateModal = ({ isOpen, onClose, thread }) => {
               }}
               placeholder={`Option ${i + 1}`}
               maxLength={80}
-              minW={0}
+              style={{ flex: 1, minWidth: 0 }}
             />
             {options.length > 2 && (
               <Button
                 iconOnly
                 variant="ghost"
-                size="sm"
+                size="lg"
                 aria-label={`remove option ${i + 1}`}
                 onClick={() =>
                   setOptions((prev) => prev.filter((_, j) => j !== i))

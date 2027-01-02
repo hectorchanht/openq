@@ -75,7 +75,7 @@ with sync_playwright() as pw:
     page.locator("header").first.wait_for(state="visible", timeout=30000)
 
     # --- c. Reserved name refused, URL unchanged -------------------------
-    queue_input = page.get_by_placeholder("Queue name")
+    queue_input = page.get_by_label("Queue name")
     queue_input.fill("settings")
     queue_input.press("Enter")
     refusal = page.get_by_text("is a reserved name")
@@ -209,7 +209,7 @@ with sync_playwright() as pw:
         fail(f"/u/<alias> URL mangled: {page.url}")
     if page.get_by_text("Start this queue as host?").count() > 0:
         fail("/u/<alias> rendered the queue-creation card — treated as a room")
-    if page.get_by_placeholder("Queue name").count() > 0:
+    if page.get_by_label("Queue name").count() > 0:
         fail("/u/<alias> shows the full landing header — alias not parsed")
     slim_h = page.locator("header").first.bounding_box()["height"]
     if slim_h > 64:

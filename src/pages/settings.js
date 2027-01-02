@@ -1,14 +1,6 @@
 import { CopyIcon } from "@chakra-ui/icons";
-import {
-  Box,
-  FormControl,
-  Heading,
-  HStack,
-  Input,
-  Text,
-  VStack,
-} from "@chakra-ui/react";
-import { Button, Switch } from "@dawn-studio/components/react";
+import { Box, Heading, HStack, Text, VStack } from "@chakra-ui/react";
+import { Button, Field, Switch } from "@dawn-studio/components/react";
 import Head from "next/head";
 import React from "react";
 import { track } from "../libs/analytics";
@@ -150,19 +142,20 @@ const SupporterSection = () => {
           Your key is saved on this device only — copy it to reuse on your
           other devices or Dawn Studio apps.
         </Text>
-        <FormControl>
-          <HStack spacing={2} align="stretch">
-            <Input
+          <HStack spacing={2} align="flex-end">
+            <Field
+              label="License key"
               value={key}
               onChange={(e) => setKey(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && !busy && key.trim() && verify()}
               placeholder="Gumroad license key"
-              size="md"
+              style={{ flex: 1, minWidth: 0 }}
               autoComplete="off"
               spellCheck={false}
             />
             <Button
               iconOnly
+              size="lg"
               variant="outline"
               aria-label="Copy license key"
               title="Copy license key"
@@ -173,7 +166,6 @@ const SupporterSection = () => {
               <CopyIcon />
             </Button>
           </HStack>
-        </FormControl>
         {copied && (
           <Text fontSize="xs" color="green.300">
             Copied

@@ -34,3 +34,12 @@ html:has(dialog:modal) {
 dialog > .dc-toaster {
   inset: max(16px, env(safe-area-inset-top)) 16px auto;
 }
+/* A setting in a list: its label on the left, its control on the right, its help below. */
+.dc-field.oq-field-row {
+  display: grid;
+  grid-template-columns: 1fr minmax(110px, auto);
+  align-items: center;
+}
+.oq-field-row > .dc-help {
+  grid-column: 1 / -1;
+}

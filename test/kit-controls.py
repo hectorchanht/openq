@@ -28,7 +28,7 @@ from urllib.parse import urlparse
 
 from playwright.sync_api import Error, expect, sync_playwright
 
-from room_page import ask, join
+from room_page import ask, join, question
 
 BASE = (sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8977").rstrip("/")
 if urlparse(BASE).hostname not in ("localhost", "127.0.0.1"):
@@ -139,7 +139,48 @@ def icon_buttons(page, theme):
     mode.press("Enter")
 
 
-CONTROLS = [buttons, icon_buttons]
+# Its label stands above it, the finger hits 44px, and 16px text keeps iOS from zooming in.
+LABELLED = """(el) => {
+  const label = el.labels[0], text = label && label.getBoundingClientRect(), box = el.getBoundingClientRect();
+  return [!!label && text.height > 10 && text.bottom <= box.top + 1, box.height >= 44, parseFloat(getComputedStyle(el).fontSize) >= 16];
+}"""
+
+
+def fields(page, names):
+    for name in names:
+        el = page.get_by_label(name, exact=True)
+        expect(el).to_be_visible()
+        assert el.evaluate("(el) => !!el.closest('.dc-field')"), f"{name} is not the kit's"
+        assert el.evaluate(LABELLED) == [True] * 3, f"{name}: label, height, text: {el.evaluate(LABELLED)}"
+    nothing_hangs_out(page)
+
+
+def inputs(page, theme):
+    """A label above each, room for a finger, and the search can be emptied."""
+    budget = page.get_by_label("Votes per person")
+    budget.fill("7")
+    expect(page.get_by_text("7 of 7 votes left")).to_be_visible()
+    budget.fill("5")
+    page.get_by_role("button", name="Host key", exact=False).click()
+    fields(page, ["🔑 Your host key"])
+    page.get_by_label("edit queue title").click()
+    fields(page, ["Queue title", "Short description"])
+    page.get_by_role("button", name="New poll").click()
+    fields(page, ["Question", "Option 1", "Option 2"])
+    page.keyboard.press("Escape")
+    search = page.get_by_role("search").get_by_label("Search questions")
+    search.fill("second")
+    expect(question(page, "PW first")).to_have_count(0)
+    page.get_by_role("button", name="Clear", exact=True).click()
+    expect(search).to_have_value("")
+    expect(question(page, "PW first")).to_be_visible()
+    page.goto(f"{BASE}/settings.html", wait_until="load")
+    fields(page, ["License key"])
+    page.goto(f"{BASE}/", wait_until="load")
+    fields(page, ["Queue name", "Email address"])
+
+
+CONTROLS = [buttons, icon_buttons, inputs]
 
 
 def run_theme(browser, theme):

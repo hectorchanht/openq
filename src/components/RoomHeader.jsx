@@ -5,14 +5,13 @@ import {
   Box,
   Collapse,
   HStack,
-  Input,
   Select,
   Skeleton,
   Text,
   Tooltip,
   VStack,
 } from "@chakra-ui/react";
-import { Button } from "@dawn-studio/components/react";
+import { Button, Field, Search } from "@dawn-studio/components/react";
 import { useAtom } from "jotai";
 import React from "react";
 import { avatarFor, downloadCSV, fmtCountdown, pseudonym, timeAgo } from "../libs/helpers";
@@ -381,18 +380,20 @@ const RoomHeader = () => {
         <Box>
           {editing ? (
             <VStack align="stretch" spacing={2}>
-              <Input
+              <Field
+                label="Queue title"
                 value={titleDraft}
                 onChange={(e) => setTitleDraft(e.target.value)}
                 onKeyDown={(e) => { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) saveTitleDesc(); }}
-                placeholder="Queue title — e.g. Town Hall Q&A"
+                placeholder="e.g. Town Hall Q&A"
                 maxLength={80}
               />
-              <Input
+              <Field
+                label="Short description"
                 value={descDraft}
                 onChange={(e) => setDescDraft(e.target.value)}
                 onKeyDown={(e) => { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) saveTitleDesc(); }}
-                placeholder="Short description for the audience"
+                placeholder="What the audience reads under the title"
                 maxLength={160}
               />
               <HStack>
@@ -479,17 +480,14 @@ const RoomHeader = () => {
         </HStack>
 
         {/* Search + sort — primary audience controls */}
-        <HStack spacing={2}>
-          <Input
+        <HStack spacing={2} flexWrap="wrap">
+          <Search
+            label="Search questions"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) e.target.blur(); }}
-            placeholder="🔍 Search questions…"
-            size="md"
-            minH="44px"
-            flex={1}
-            minW={0}
-            aria-label="Search questions"
+            placeholder="Search questions…"
+            style={{ flex: '1 1 200px', minWidth: 0 }}
           />
           <Select
             value={sortMode}
@@ -599,25 +597,20 @@ const RoomHeader = () => {
                   ))}
                 </Select>
               </HStack>
-              <HStack justify="space-between" flexWrap="wrap" spacing={2}>
-                <Tooltip label="How many upvotes each person gets in this queue — retracting a vote refunds it">
-                  <Text fontSize="sm">🗳️ Votes per person <Text as="span" opacity={0.55} fontSize="xs">(0 = unlimited)</Text></Text>
-                </Tooltip>
-                <Input
-                  type="number"
-                  min={0}
-                  max={999}
-                  value={voteBudget}
-                  onChange={(e) => {
-                    const n = Math.floor(Number(e.target.value));
-                    if (Number.isFinite(n) && n >= 0 && n <= 999) updateMeta({ voteBudget: n });
-                  }}
-                  maxW="110px"
-                  size="md"
-                  aria-label="Votes per person — type any number, 0 means unlimited"
-                  onKeyDown={(e) => { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) e.target.blur(); }}
-                />
-              </HStack>
+              <Field
+                className="oq-field-row"
+                label="🗳️ Votes per person"
+                help="0 = unlimited. Taking a vote back refunds it."
+                type="number"
+                min={0}
+                max={999}
+                value={voteBudget}
+                onChange={(e) => {
+                  const n = Math.floor(Number(e.target.value));
+                  if (Number.isFinite(n) && n >= 0 && n <= 999) updateMeta({ voteBudget: n });
+                }}
+                onKeyDown={(e) => { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) e.target.blur(); }}
+              />
               <Button
                 variant="ghost"
                 size="sm"
@@ -650,17 +643,15 @@ const RoomHeader = () => {
         {isHost && (
           <Collapse in={keyOpen} animateOpacity>
             <Box layerStyle="glass" p={3} borderRadius="xl">
-              <Text fontSize="sm" fontWeight="bold" mb={2}>🔑 Your host key</Text>
-              <HStack>
-                <Input
+              <HStack align="flex-end">
+                <Field
+                  label="🔑 Your host key"
                   value={hostId || ''}
-                  isReadOnly
-                  size="sm"
-                  fontFamily="mono"
-                  minW={0}
+                  readOnly
+                  style={{ flex: 1, minWidth: 0 }}
                   onFocus={(e) => e.target.select()}
                 />
-                <Button size="sm" onClick={copyHostKey} style={{ flexShrink: 0 }}>
+                <Button size="lg" onClick={copyHostKey} style={{ flexShrink: 0 }}>
                   {copied ? 'Copied!' : 'Copy'}
                 </Button>
               </HStack>
@@ -678,20 +669,18 @@ const RoomHeader = () => {
         {!isHost && (
           <Collapse in={claimOpen} animateOpacity>
             <Box layerStyle="glass" p={3} borderRadius="xl">
-              <Text fontSize="sm" fontWeight="bold" mb={2}>🔑 Claim host access</Text>
-              <HStack>
-                <Input
+              <HStack align="flex-end" flexWrap="wrap">
+                <Field
+                  label="🔑 Claim host access"
                   value={claimDraft}
                   onChange={(e) => setClaimDraft(e.target.value)}
                   placeholder="Paste the queue's host key…"
-                  size="sm"
-                  fontFamily="mono"
-                  minW={0}
+                  style={{ flex: '1 1 180px', minWidth: 0 }}
                   onKeyDown={(e) => { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) doClaimHost(); }}
                 />
                 <Button
                   variant="primary"
-                  size="sm"
+                  size="lg"
                   onClick={doClaimHost}
                   disabled={!claimDraft.trim()}
                   style={{ flexShrink: 0 }}

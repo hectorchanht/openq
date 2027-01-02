@@ -3,13 +3,12 @@ import {
   Badge,
   Box,
   HStack,
-  Input,
   Text,
   Textarea,
   useDisclosure,
   VStack,
 } from "@chakra-ui/react";
-import { Button } from "@dawn-studio/components/react";
+import { Button, Field } from "@dawn-studio/components/react";
 import { useAtom } from "jotai";
 import { useRouter } from "next/router";
 import React from "react";
@@ -209,20 +208,20 @@ const ThoughtHeapButton = () => {
           private — stays on this device
         </Text>
         {/* Quick capture — one tap, no room switching, no confirmation */}
-        <HStack spacing={2} mb={4} w="100%">
-          <Input
+        <HStack spacing={2} mb={4} w="100%" align="flex-end">
+          <Field
+            label="New thought"
             ref={captureRef}
             data-autofocus
             value={capture}
             onChange={(e) => setCapture(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) park(); }}
             placeholder={thread ? `Park a thought for “${thread}”…` : 'Park a thought…'}
-            size="md"
-            flex={1}
-            minW={0}
+            style={{ flex: 1, minWidth: 0 }}
           />
           <Button
             variant="primary"
+            size="lg"
             onClick={park}
             disabled={!capture.trim()}
             aria-label="Park this thought"

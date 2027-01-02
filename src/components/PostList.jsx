@@ -5,14 +5,13 @@ import {
   Box,
   Collapse,
   HStack,
-  Input,
   Skeleton,
   Text,
   Textarea,
   Tooltip,
   VStack,
 } from "@chakra-ui/react";
-import { Button } from "@dawn-studio/components/react";
+import { Button, Search } from "@dawn-studio/components/react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useAtom } from "jotai";
 import React from "react";
@@ -450,12 +449,12 @@ const MergeModal = ({
     >
       {mode === 'merge' ? (
         <VStack align="stretch" spacing={2}>
-          <Input
+          <Search
+            label="Search questions"
             placeholder="Search questions…"
             value={q}
             onChange={(e) => setQ(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) e.target.blur(); }}
-            size="sm"
           />
           <Text fontSize="xs" opacity={0.65}>
             The selected question disappears from the list; its votes are added to the target.

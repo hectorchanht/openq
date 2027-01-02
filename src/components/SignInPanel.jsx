@@ -1,5 +1,5 @@
-import { Box, HStack, Input, Text, VStack } from "@chakra-ui/react";
-import { Button } from "@dawn-studio/components/react";
+import { Box, HStack, Text, VStack } from "@chakra-ui/react";
+import { Button, Field } from "@dawn-studio/components/react";
 import { useRouter } from "next/router";
 import React from "react";
 import {
@@ -166,8 +166,9 @@ const SignInPanel = ({ bare = false }) => {
               Check your email — tap the <b>Sign in to OpenQ</b> button there,
               or type the 6-digit code from the same email here:
             </Text>
-            <HStack spacing={2}>
-              <Input
+            <HStack spacing={2} align="flex-end" flexWrap="wrap">
+              <Field
+                label="6-digit code"
                 value={code}
                 onChange={(e) => {
                   const v = e.target.value.replace(/\D/g, "").slice(0, 6);
@@ -175,16 +176,15 @@ const SignInPanel = ({ bare = false }) => {
                   // Quick login: the 6th digit submits — no extra tap.
                   if (v.length === 6) submitCode(v);
                 }}
-                placeholder="6-digit code"
+                placeholder="123456"
                 inputMode="numeric"
                 autoComplete="one-time-code"
-                size="md"
-                flex={1}
-                minW={0}
+                style={{ flex: '1 1 200px', minWidth: 0 }}
                 onKeyDown={(e) => { if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229 && code.length === 6) submitCode(); }}
               />
               <Button
                 variant="primary"
+                size="lg"
                 onClick={() => submitCode()}
                 loading={phase === "checking"}
                 disabled={code.length !== 6}
@@ -202,24 +202,23 @@ const SignInPanel = ({ bare = false }) => {
           </VStack>
         ) : (
           <VStack align="stretch" spacing={2}>
-            <HStack spacing={2}>
-              <Input
+            <HStack spacing={2} align="flex-end" flexWrap="wrap">
+              <Field
+                label="Email address"
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
-                aria-label="Email address"
-                size="md"
-                flex={1}
-                minW={0}
+                style={{ flex: '1 1 200px', minWidth: 0 }}
                 onKeyDown={(e) => { if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229 && email.includes("@")) sendLink(); }}
               />
               <Button
                 variant="primary"
+                size="lg"
                 onClick={sendLink}
                 loading={phase === "sending"}
                 disabled={!email.includes("@")}
-                style={{ flexShrink: 0 }}
+                style={{ flex: '1 0 auto' }}
               >
                 Email me a sign-in link
               </Button>
@@ -263,19 +262,18 @@ const SignInPanel = ({ bare = false }) => {
           ))}
         </VStack>
       )}
-      <HStack spacing={2}>
-        <Input
+      <HStack spacing={2} align="flex-end" flexWrap="wrap">
+        <Field
+          label="Page name"
           value={pageName}
           onChange={(e) => setPageName(e.target.value)}
-          placeholder="Claim a page name — e.g. town-hall-notes"
-          aria-label="Page name to claim"
-          size="md"
-          flex={1}
-          minW={0}
+          placeholder="e.g. town-hall-notes"
+          style={{ flex: '1 1 200px', minWidth: 0 }}
           onKeyDown={(e) => { if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229 && pageName.trim().length >= 2) doClaim(); }}
         />
         <Button
           variant="outline"
+          size="lg"
           onClick={doClaim}
           loading={claiming}
           disabled={pageName.trim().length < 2}

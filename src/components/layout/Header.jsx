@@ -1,6 +1,6 @@
 import { ArrowRightIcon, CloseIcon, MoonIcon, SunIcon } from "@chakra-ui/icons";
-import { Box, HStack, Input, Text, VStack, useColorMode } from "@chakra-ui/react";
-import { Button } from "@dawn-studio/components/react";
+import { Box, HStack, Text, VStack, useColorMode } from "@chakra-ui/react";
+import { Button, Field } from "@dawn-studio/components/react";
 import { useAtom } from "jotai";
 import { motion } from "framer-motion";
 import { useRouter } from 'next/router';
@@ -114,19 +114,16 @@ const Header = () => {
   // row, which was the mobile shrink-to-fit trigger.
   const roomEntry = (
     <VStack w="100%" spacing={1.5} align="stretch">
-      <HStack spacing={0} w="100%">
-        <Input
+      <HStack spacing={2} w="100%" align="flex-end">
+        <Field
+          label="Queue name"
           ref={usernameRef}
           value={username}
-          placeholder="Queue name — e.g. town-hall"
+          placeholder="e.g. town-hall"
           onChange={setUsername}
           onKeyDown={handleEnterShortSecret}
-          size="lg"
-          flex={1}
-          minW={0}
-          borderRightRadius={0}
-          position="relative"
-          _focus={{ zIndex: 1 }}
+          aria-invalid={!!roomError}
+          style={{ flex: 1, minWidth: 0 }}
         />
         <Button
           iconOnly
@@ -137,7 +134,7 @@ const Header = () => {
           disabled={!username.length || !!alertMsg.length}
           onClick={enterRoom}
           borderLeftRadius={0}
-          style={{ flexShrink: 0, marginLeft: -1, borderRadius: '0 var(--dc-radius) var(--dc-radius) 0' }}
+          style={{ flexShrink: 0 }}
         >
           <ArrowRightIcon />
         </Button>
