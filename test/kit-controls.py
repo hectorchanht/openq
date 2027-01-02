@@ -20,6 +20,7 @@ runs against localhost only.
 Needs `pip install playwright` + `playwright install chromium`.
 Exit code 0 = contract holds; 1 = broken (each failed check printed).
 """
+import os
 import re
 import sys
 import uuid
@@ -54,7 +55,10 @@ def check(name, action):
         print(f"ok   {name}", flush=True)
     except (Error, AssertionError) as e:
         failed.append(name)
-        print(f"FAIL {name}: {' | '.join(str(e).strip().splitlines()[:6])}", flush=True)
+        why = " | ".join(str(e).strip().splitlines()[:6])
+        print(f"FAIL {name}: {why}", flush=True)
+        if os.environ.get("GITHUB_ACTIONS"):
+            print(f"::error title=kit-controls::{name}: {why}", flush=True)
 
 
 def works_by_keyboard(page, opener, kind, first_field):
@@ -245,6 +249,8 @@ def badges(page, theme):
 def tooltips(page, theme):
     """Shown by keyboard and by mouse, inside the phone; Escape hides it and keeps the queue."""
     url = page.url
+    page.mouse.move(0, 0)  # a pointer that leaves the button hides the tooltip, the keyboard's too
+    page.wait_for_timeout(500)
     pin = question(page, "PW first").get_by_label("toggle pin")
     tip = page.locator(".dc-tooltip:popover-open", has_text="Pin to top")
     question(page, "PW first").get_by_label("toggle hidden").focus()
