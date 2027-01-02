@@ -1,6 +1,6 @@
 import { CheckIcon } from '@chakra-ui/icons';
-import { Box, HStack, Text, Textarea } from "@chakra-ui/react";
-import { Button } from "@dawn-studio/components/react";
+import { Box, HStack, Text } from "@chakra-ui/react";
+import { Button, Field } from "@dawn-studio/components/react";
 import { useAtom } from "jotai";
 import React from 'react';
 import gun from '../libs/gun';
@@ -52,14 +52,13 @@ const AddPost = () => {
   const handleInputChange = (e) => setValue(e?.target?.value);
 
   // Autogrow composer: 1 line by default, grows with content (capped, then
-  // it scrolls internally). Manual drag-resize still works — Chakra keeps
-  // resize: vertical.
+  // it scrolls internally). Manual drag-resize still works.
   const taRef = React.useRef(null);
   const autogrow = React.useCallback(() => {
     const el = taRef.current;
     if (!el) return;
     el.style.height = 'auto';
-    el.style.height = Math.min(el.scrollHeight, 200) + 'px';
+    el.style.height = Math.min(el.scrollHeight + el.offsetHeight - el.clientHeight, 200) + 'px';
   }, []);
   React.useEffect(() => { autogrow(); }, [value, autogrow, thread]);
 
@@ -127,22 +126,23 @@ const AddPost = () => {
   const composer = (
     <Box layerStyle="glass" p={3}>
       <HStack align="flex-end" spacing={2}>
-        <Textarea
+        <Field
+          as="textarea"
+          label={thread ? 'Your question (Enter to send)' : 'Your post'}
           ref={taRef}
           value={value}
           onChange={handleInputChange}
           onKeyDown={handleKeyDown}
-          isDisabled={readOnly}
+          disabled={readOnly}
           rows={1}
-          resize="vertical"
-          overflowY="auto"
-          fontSize="md"
-          minW={0}
-          placeholder={disabledMsg || (thread ? 'Ask a question… (Enter to send)' : 'leave secrets here for people to find ~')}
+          style={{ flex: 1, minWidth: 0 }}
+          inputClassName="oq-composer"
+          placeholder={disabledMsg || (thread ? 'Ask a question…' : 'leave secrets here for people to find ~')}
         />
         <Button
           iconOnly
           variant="primary"
+          size="lg"
           aria-label="post"
           disabled={!value.trim() || readOnly}
           onClick={submitValue}

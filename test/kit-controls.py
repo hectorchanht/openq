@@ -180,7 +180,32 @@ def inputs(page, theme):
     fields(page, ["Queue name", "Email address"])
 
 
-CONTROLS = [buttons, icon_buttons, inputs]
+def textareas(page, theme):
+    """One line until there is more to say, then it grows; Shift+Enter breaks the line."""
+    fields(page, ["Your question (Enter to send)"])
+    composer = page.get_by_label("Your question")
+    one_line = composer.bounding_box()["height"]
+    assert one_line <= 60, f"the empty composer is {one_line}px tall"
+    composer.fill("line\n" * 4)
+    assert composer.bounding_box()["height"] > one_line + 40, "it does not grow"
+    composer.fill("line\n" * 40)
+    assert composer.bounding_box()["height"] <= 200, "it covers the questions"
+    composer.fill("")
+    expect(composer).to_have_css("height", f"{one_line:g}px")
+    card = question(page, "PW first")
+    card.get_by_role("button", name="Reply", exact=True).click()
+    reply = card.get_by_label("Reply as host", exact=True)
+    expect(reply).to_be_focused()
+    fields(page, ["Reply as host"])
+    reply.press_sequentially("one")
+    reply.press("Shift+Enter")
+    reply.press_sequentially("two")
+    expect(reply).to_have_value("one\ntwo")
+    reply.press("Enter")
+    expect(card.get_by_role("button", name=re.compile("1 reply"))).to_be_visible()
+
+
+CONTROLS = [buttons, icon_buttons, inputs, textareas]
 
 
 def run_theme(browser, theme):

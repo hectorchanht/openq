@@ -1,13 +1,5 @@
 import { CheckIcon, CloseIcon, DeleteIcon, EditIcon } from "@chakra-ui/icons";
-import {
-  Badge,
-  Box,
-  HStack,
-  Text,
-  Textarea,
-  useDisclosure,
-  VStack,
-} from "@chakra-ui/react";
+import { Badge, Box, HStack, Text, useDisclosure, VStack } from "@chakra-ui/react";
 import { Button, Field } from "@dawn-studio/components/react";
 import { useAtom } from "jotai";
 import { useRouter } from "next/router";
@@ -48,13 +40,13 @@ const HeapItem = ({ item, onPromote, onUpdate, onDelete }) => {
 
       {editing ? (
         <VStack spacing={2} align="stretch" w="100%" minW={0}>
-          <Textarea
+          <Field
+            as="textarea"
+            label="Edit thought"
             value={editText}
             onChange={(e) => setEditText(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); saveEdit(); } }}
             rows={3}
-            fontSize="md"
-            minW={0}
             autoFocus
           />
           <HStack spacing={2} justifyContent="flex-end">

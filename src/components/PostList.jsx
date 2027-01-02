@@ -7,11 +7,10 @@ import {
   HStack,
   Skeleton,
   Text,
-  Textarea,
   Tooltip,
   VStack,
 } from "@chakra-ui/react";
-import { Button, Search } from "@dawn-studio/components/react";
+import { Button, Field, Search } from "@dawn-studio/components/react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useAtom } from "jotai";
 import React from "react";
@@ -278,13 +277,14 @@ const QuestionCard = ({
               {!readOnly && (
                 replyOpen ? (
                   <HStack align="flex-end" w="100%" spacing={2} mt={1}>
-                    <Textarea
+                    <Field
+                      as="textarea"
+                      label={isHost ? 'Reply as host' : 'Your reply'}
                       value={replyText}
                       onChange={(e) => setReplyText(e.target.value)}
-                      placeholder={isHost ? "Write a reply as host… (Enter to send)" : "Join the discussion… (Enter to send)"}
+                      placeholder="Enter to send"
                       rows={2}
-                      fontSize="sm"
-                      minW={0}
+                      style={{ flex: 1, minWidth: 0 }}
                       onKeyDown={(e) => {
                         if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.keyCode !== 229) {
                           e.preventDefault();

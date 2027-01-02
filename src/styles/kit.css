@@ -43,3 +43,7 @@ dialog > .dc-toaster {
 .oq-field-row > .dc-help {
   grid-column: 1 / -1;
 }
+/* The composer starts as one line; AddPost grows it with the text. */
+.dc-field .oq-composer {
+  min-height: var(--dc-field-height);
+}
