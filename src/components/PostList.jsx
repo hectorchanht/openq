@@ -1,5 +1,5 @@
 import { BellIcon, ChatIcon, CheckIcon, CloseIcon, DeleteIcon, LinkIcon, StarIcon, TriangleUpIcon, ViewIcon, WarningIcon } from "@chakra-ui/icons";
-import { Avatar, Box, Collapse, HStack, Text, VStack } from "@chakra-ui/react";
+import { Box, Collapse, HStack, Text, VStack } from "@chakra-ui/react";
 import { Badge, Button, Field, Search, Skeleton, Tooltip } from "@dawn-studio/components/react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useAtom } from "jotai";
@@ -14,6 +14,7 @@ import { aliasAtom, authorFilterAtom, densityAtom, myOnlyAtom, searchAtom, sortM
 import toast from "../libs/toast";
 import { parseLocation, questionUrl } from "../libs/url";
 import AppDialog from "./AppDialog";
+import AuthorAvatar from "./AuthorAvatar";
 
 const MotionBox = motion(Box);
 const FLAG_THRESHOLD = 3; // N audience flags auto-hide a post from non-hosts
@@ -113,12 +114,7 @@ const QuestionCard = ({
 
         <VStack align="stretch" flex={1} minW={0} spacing={1.5}>
           <HStack spacing={2} flexWrap="wrap" fontSize="xs" opacity={0.9}>
-            <Avatar
-              size="sm"
-              bg={`${av.color}.500`}
-              icon={<Text fontSize="sm">{av.emoji}</Text>}
-              title={name ? `asked by ${name}` : 'anonymous asker'}
-            />
+            <AuthorAvatar id={authorId} title={name ? `asked by ${name}` : 'anonymous asker'} />
             {(isHost || isMine) && name && (
               <Tooltip text="Pseudonym — the app can't see who this really is">
                 <Text fontWeight="semibold" color={`${av.color}.300`}>
@@ -216,14 +212,7 @@ const QuestionCard = ({
                         {isHostReply ? (
                           <Badge tone="accent" style={{ flexShrink: 0 }}>HOST</Badge>
                         ) : (
-                          <Avatar
-                            size="2xs"
-                            bg={`${rav.color}.500`}
-                            icon={<Text fontSize="xs">{rav.emoji}</Text>}
-                            mt={0.5}
-                            flexShrink={0}
-                            title={pseudonym(r.by)}
-                          />
+                          <AuthorAvatar id={r.by} title={pseudonym(r.by)} />
                         )}
                         <VStack align="start" spacing={0} flex={1} minW={0}>
                           {!isHostReply && (

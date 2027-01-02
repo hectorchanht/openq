@@ -1,9 +1,9 @@
 import { BellIcon, DownloadIcon, EditIcon, ExternalLinkIcon } from "@chakra-ui/icons";
-import { Avatar, Box, Collapse, HStack, Text, VStack } from "@chakra-ui/react";
+import { Box, Collapse, HStack, Text, VStack } from "@chakra-ui/react";
 import { Badge, Button, Field, Search, Skeleton, Tooltip } from "@dawn-studio/components/react";
 import { useAtom } from "jotai";
 import React from "react";
-import { avatarFor, downloadCSV, fmtCountdown, pseudonym, timeAgo } from "../libs/helpers";
+import { downloadCSV, fmtCountdown, pseudonym, timeAgo } from "../libs/helpers";
 import {
   approvePending,
   countKeys,
@@ -30,6 +30,7 @@ import {
 } from "../libs/jotaiAtoms";
 import toast from "../libs/toast";
 import { presentUrl } from "../libs/url";
+import AuthorAvatar from "./AuthorAvatar";
 import ShareQR from "./ShareQR";
 import { PollCreateModal } from "./PollsSection";
 
@@ -111,7 +112,6 @@ const AuthorsPanel = ({ thread, posts, votes, authors, mutedMap }) => {
       <Collapse in={open} animateOpacity>
         <VStack align="stretch" spacing={1} mt={2} layerStyle="glass" p={2} borderRadius="xl">
           {rows.map((r) => {
-            const av = avatarFor(r.id);
             const muted = !!mutedMap[r.id];
             const active = authorFilter === r.id;
             return (
@@ -130,11 +130,7 @@ const AuthorsPanel = ({ thread, posts, votes, authors, mutedMap }) => {
                 }}
               >
                 <HStack spacing={2} minW={0}>
-                  <Avatar
-                    size="xs"
-                    bg={`${av.color}.500`}
-                    icon={<Text fontSize="sm">{av.emoji}</Text>}
-                  />
+                  <AuthorAvatar id={r.id} />
                   <VStack align="start" spacing={0} minW={0}>
                     <Text fontSize="sm" fontWeight="semibold" isTruncated>
                       {pseudonym(r.id)}
@@ -482,6 +478,7 @@ const RoomHeader = () => {
             as="select"
             label="Sort questions"
             className="oq-quiet-label"
+            style={{ flex: '1 0 148px' }}
             value={sortMode}
             onChange={(e) => setSortMode(e.target.value)}
           >
@@ -551,10 +548,10 @@ const RoomHeader = () => {
                 variant="ghost"
                 size="sm"
                 onClick={() => setPollOpen(true)}
-                style={{ justifyContent: 'flex-start', textAlign: 'left' }}
+                style={{ justifyContent: 'flex-start', textAlign: 'left', flexWrap: 'wrap' }}
               >
                 📊 New poll
-                <Text as="span" fontWeight="normal" opacity={0.6} fontSize="xs" ml={2}>
+                <Text as="span" fontWeight="normal" opacity={0.6} fontSize="xs">
                   single choice, results update live
                 </Text>
               </Button>

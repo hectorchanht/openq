@@ -128,13 +128,14 @@ const AddPost = () => {
       <HStack align="flex-end" spacing={2}>
         <Field
           as="textarea"
-          label={thread ? 'Your question (Enter to send)' : 'Your post'}
+          label={thread ? 'Your question' : 'Your post'}
           ref={taRef}
           value={value}
           onChange={handleInputChange}
           onKeyDown={handleKeyDown}
           disabled={readOnly}
           rows={1}
+          enterKeyHint="send"
           style={{ flex: 1, minWidth: 0 }}
           inputClassName="oq-composer"
           placeholder={disabledMsg || (thread ? 'Ask a question…' : 'leave secrets here for people to find ~')}

@@ -186,7 +186,7 @@ def inputs(page, theme):
 
 def textareas(page, theme):
     """One line until there is more to say, then it grows; Shift+Enter breaks the line."""
-    fields(page, ["Your question (Enter to send)"])
+    fields(page, ["Your question"])
     composer = page.get_by_label("Your question")
     one_line = composer.bounding_box()["height"]
     assert one_line <= 60, f"the empty composer is {one_line}px tall"
@@ -297,8 +297,20 @@ def progress(page, theme):
     screen.close()
 
 
+def avatars(page, theme):
+    """Each author has a picture and a name; the same author looks the same everywhere."""
+    page.get_by_role("button", name=re.compile("Authors")).click()
+    faces = page.locator(".dc-avatar")
+    expect(faces.nth(1)).to_be_visible()  # the author's row, and a question
+    seen = faces.evaluate_all("""(els) => els.map((el) => [el.getAttribute('role'), el.getAttribute('aria-label'),
+      el.querySelector('img').naturalWidth > 0, getComputedStyle(el).backgroundColor, el.querySelector('img').src].join())""")
+    assert len(set(seen)) == 1, f"one author, several faces: {set(seen)}"
+    role, name, drawn = seen[0].split(",")[:3]
+    assert role == "img" and name not in ("", "Anonymous") and drawn == "true", f"face: {seen[0]}"
+
+
 expect.set_options(timeout=10000)
-CONTROLS = [buttons, icon_buttons, inputs, textareas, selects, badges, tooltips, skeletons, progress]
+CONTROLS = [buttons, icon_buttons, inputs, textareas, selects, badges, tooltips, skeletons, progress, avatars]
 
 
 def run_theme(browser, theme):
