@@ -1,14 +1,6 @@
 import { BellIcon, ChatIcon, CheckIcon, CloseIcon, DeleteIcon, LinkIcon, StarIcon, TriangleUpIcon, ViewIcon, WarningIcon } from "@chakra-ui/icons";
-import {
-  Avatar,
-  Box,
-  Collapse,
-  HStack,
-  Skeleton,
-  Text,
-  VStack,
-} from "@chakra-ui/react";
-import { Badge, Button, Field, Search, Tooltip } from "@dawn-studio/components/react";
+import { Avatar, Box, Collapse, HStack, Text, VStack } from "@chakra-ui/react";
+import { Badge, Button, Field, Search, Skeleton, Tooltip } from "@dawn-studio/components/react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useAtom } from "jotai";
 import React from "react";
@@ -817,10 +809,10 @@ const PostList = () => {
           {[0, 1, 2].map((i) => (
             <Box key={i} layerStyle="glass" p={3}>
               <HStack spacing={3}>
-                <Skeleton height="48px" width="48px" borderRadius="xl" />
+                <Skeleton height={48} width={48} style={{ flexShrink: 0 }} />
                 <VStack align="stretch" flex={1} spacing={2}>
-                  <Skeleton height="14px" width="40%" borderRadius="md" />
-                  <Skeleton height="18px" width="90%" borderRadius="md" />
+                  <Skeleton height={14} width="40%" />
+                  <Skeleton height={18} width="90%" />
                 </VStack>
               </HStack>
             </Box>

@@ -122,8 +122,8 @@ def icon_buttons(page, theme):
                  "toggle answered", "toggle pin", "delete post", "post"):
         el = page.get_by_label(name, exact=True).first
         expect(el).to_have_class(re.compile("dc-btn--icon"))
-        box = el.bounding_box()
-        assert box["width"] >= 40 and box["height"] >= 40, f"{name} is {box}"
+        size = el.evaluate("(el) => [el.offsetWidth, el.offsetHeight]")  # layout size: the header may be moving
+        assert min(size) >= 40, f"{name} is {size}"
     nameless = page.evaluate("""() => [...document.querySelectorAll('button')].filter((el) =>
       !el.getAttribute('aria-label') && !el.textContent.trim()).length""")
     assert not nameless, f"{nameless} buttons have no name"
@@ -264,8 +264,19 @@ def tooltips(page, theme):
     expect(tip).to_have_count(0)
 
 
+def skeletons(page, theme):
+    """A queue that loads shows its shape; with reduced motion the shape stays and the shimmer goes."""
+    shape = page.locator("[aria-label='Loading queue…'] .dc-skeleton")
+    for motion, moves in (("no-preference", "dc-shimmer"), ("reduce", "none")):
+        page.emulate_media(reduced_motion=motion)
+        page.goto(f"{BASE}/pwkit{uuid.uuid4().hex[:12]}", wait_until="commit")
+        expect(shape).to_have_count(3)
+        expect(shape.first).to_have_css("animation-name", moves)
+    page.emulate_media(reduced_motion="no-preference")
+
+
 expect.set_options(timeout=10000)
-CONTROLS = [buttons, icon_buttons, inputs, textareas, selects, badges, tooltips]
+CONTROLS = [buttons, icon_buttons, inputs, textareas, selects, badges, tooltips, skeletons]
 
 
 def run_theme(browser, theme):

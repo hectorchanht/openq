@@ -1,14 +1,6 @@
 import { BellIcon, DownloadIcon, EditIcon, ExternalLinkIcon } from "@chakra-ui/icons";
-import {
-  Avatar,
-  Box,
-  Collapse,
-  HStack,
-  Skeleton,
-  Text,
-  VStack,
-} from "@chakra-ui/react";
-import { Badge, Button, Field, Search, Tooltip } from "@dawn-studio/components/react";
+import { Avatar, Box, Collapse, HStack, Text, VStack } from "@chakra-ui/react";
+import { Badge, Button, Field, Search, Skeleton, Tooltip } from "@dawn-studio/components/react";
 import { useAtom } from "jotai";
 import React from "react";
 import { avatarFor, downloadCSV, fmtCountdown, pseudonym, timeAgo } from "../libs/helpers";
@@ -263,9 +255,9 @@ const RoomHeader = () => {
     return (
       <Box layerStyle="glass" p={4} mb={4} aria-label="Loading queue…">
         <VStack align="stretch" spacing={3}>
-          <Skeleton height="26px" width="55%" borderRadius="md" />
-          <Skeleton height="16px" width="80%" borderRadius="md" />
-          <Skeleton height="44px" width="100%" borderRadius="xl" />
+          <Skeleton height={26} width="55%" />
+          <Skeleton height={16} width="80%" />
+          <Skeleton height={56} />
         </VStack>
       </Box>
     );
